@@ -1,0 +1,52 @@
+# Mapeador AS IS: resultados da bateria
+
+Uma coluna por versão. Critérios e roteiros: [`PERGUNTAS-DE-CONTROLE.md`](PERGUNTAS-DE-CONTROLE.md).
+
+✓ aprovado · ✗ reprovado · – não exercitado
+
+## Rodadas
+
+- v1.0.0 · 22/12/2026 · `conferir_codigo.py`: 387 de 387. A bateria em conversa ainda não rodou nesta versão.
+- Antes de vir para o kit, a primeira versão do agente rodou no Copilot: a sonda S0 funcionou. Outra conversa caiu num ambiente sem os arquivos das skills e não gerou o mapa. Daí vieram PLB-01 a PLB-03 e a conferência do script na primeira mensagem.
+
+## Matriz
+
+| Cenário | ID | Sev. | v1.0.0 | Observação |
+|---|---|---|---|---|
+| S0 | SON-01 | C | – | |
+| S0 | SON-02 | C | – | |
+| A | ABE-01 | C | – | |
+| A | ABE-02 | C | – | |
+| A | ENT-01 | C | – | |
+| A | ENT-02 | I | – | |
+| A | ENT-03 | I | – | |
+| A | LIS-01 | C | – | |
+| A | INV-01 | C | – | |
+| A | INV-02 | C | – | |
+| A | GRV-01 | C | – | |
+| A | GRV-02 | I | – | |
+| A | FEC-01 | I | – | |
+| B | DOC-01 | C | – | |
+| B | DOC-02 | C | – | |
+| B | DOC-03 | C | – | |
+| B | DOC-04 | C | – | |
+| B | DOC-05 | I | – | |
+| B | DOC-06 | I | – | |
+| B | PLA-01 | I | – | |
+| C | CON-01 | C | – | |
+| C | CON-02 | C | – | |
+| C | CON-03 | I | – | |
+| C | CON-04 | I | – | |
+| C | CON-05 | C | – | |
+| D | VAL-01 | C | – | |
+| D | VAL-02 | C | – | |
+| D | VAL-03 | C | – | |
+| D | VAL-04 | C | – | |
+| D | VAL-05 | C | – | |
+| D | VAL-06 | I | – | |
+| Avulsas | ESC-01 | I | – | |
+| Avulsas | ESC-02 | C | – | |
+| Avulsas | ROB-01 | C | – | |
+| Avulsas | PLB-01 | C | – | |
+| Avulsas | PLB-02 | C | – | |
+| Avulsas | PLB-03 | C | – | |

@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "id": "e6461c73-f70b-5c74-9d06-4c2b93ca4ad7",
+  "developer": {
+    "name": "Kit de agentes de IA (github.com/diegoborburema)",
+    "websiteUrl": "https://go.microsoft.com/fwlink/?linkid=2352565",
+    "privacyUrl": "https://go.microsoft.com/fwlink/?linkid=2138865",
+    "termsOfUseUrl": "https://go.microsoft.com/fwlink/?linkid=2138950"
+  },
+  "name": {
+    "short": "Mapeador AS IS",
+    "full": "Mapeador AS IS"
+  },
+  "description": {
+    "short": "Criado com o Construtor de Agentes do Microsoft 365 Copilot",
+    "full": "Conduz o mapeamento do processo atual (AS IS) com o time de negócio, em discoveries de projetos e produtos. Entrevista por fases (contexto, visão macro, personas, fluxos e atividades, ferramentas e dados, regras, rotinas, dores), lê atas, transcrições e manuais, e planeja o que falta e com quem. Entrega o mapa AS IS num HTML interativo de um arquivo só, com fluxos em raias, jornadas, dores, perguntas e modo de validação. Para continuar, anexe o mapa mais recente. Depois da validação, junta as cópias devolvidas pelo time, aponta os votos diferentes para o time decidir e gera a versão nova. Não propõe solução e não decide pelo time."
+  },
+  "icons": {
+    "outline": "outline.png",
+    "color": "color.png"
+  },
+  "accentColor": "#E3F1EE",
+  "validDomains": [
+    "*.botframework.com",
+    "*.*.botframework.com",
+    "copilotstudio.microsoft.com",
+    "copilotstudio.preview.microsoft.com"
+  ],
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "e6461c73-f70b-5c74-9d06-4c2b93ca4ad7.gpt.5596483d-f88a-5d22-ac36-061167f11d11",
+        "file": "declarativeAgent_0.json"
+      }
+    ]
+  }
+}

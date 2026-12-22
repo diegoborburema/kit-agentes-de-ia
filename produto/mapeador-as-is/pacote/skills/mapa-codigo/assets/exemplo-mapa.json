@@ -1,0 +1,1435 @@
+{
+  "meta": {
+    "projeto": "Devoluções Quaresmeira",
+    "titulo": "Mapeamento E2E",
+    "versao": 2,
+    "data": "2026-11-20",
+    "status": "EXEMPLO FICTÍCIO · AS IS validado",
+    "area": "Customer Service & Finanças",
+    "responsavel": "PM do discovery",
+    "manchete": "Da **solicitação do cliente** ao **crédito** na conta",
+    "resumo": "Exemplo fictício para referência do formato. Versão 2 — ajustada após a validação com Atendimento, Logística e Crédito. Clique em qualquer atividade para ver detalhes, regras, dores e perguntas, ou alterne para a **Visão de tarefas**.",
+    "rodape": "Devoluções Quaresmeira · Mapeamento E2E v2 · EXEMPLO FICTÍCIO para referência do formato",
+    "proximo_marco": {
+      "titulo": "Validação final do AS IS com o Comitê de Devoluções",
+      "data": "2026-12-10",
+      "quem_decide": "Gerente de Customer Service"
+    }
+  },
+  "kpis": [
+    {
+      "valor": "1.420",
+      "rotulo": "devoluções por mês (média 2026)"
+    },
+    {
+      "valor": "1,7%",
+      "rotulo": "taxa de devolução sobre o faturamento"
+    },
+    {
+      "valor": "24 dias",
+      "rotulo": "lead time médio solicitação → crédito"
+    },
+    {
+      "valor": "14%",
+      "rotulo": "devoluções com divergência físico × NF"
+    },
+    {
+      "valor": "≤ 10 dias",
+      "rotulo": "meta de lead time para 2027"
+    }
+  ],
+  "contexto": {
+    "descricao": "Na Rede Quaresmeira (fictícia), clientes solicitam devoluções por e-mail, telefone ou pelo vendedor. O **Atendimento** registra o caso, o **KAM** aprova, a **Logística Reversa** agenda a coleta e confere o físico no CD, o **Fiscal** valida a NF do cliente e o **Crédito** gera a nota de crédito. Cada área controla sua parte em ferramentas diferentes e não há visão única do status.",
+    "problema": "O cliente espera em média 24 dias pelo crédito e liga várias vezes para saber o status. Divergências entre físico e NF geram retrabalho entre Logística, Fiscal e Crédito.",
+    "por_que_agora": "A devolução foi o tema mais citado na última pesquisa com clientes, e o time quer resolver isso antes da próxima alta temporada.",
+    "objetivos": [
+      "Reduzir o lead time solicitação → crédito de 24 para até 10 dias",
+      "Dar visibilidade de status ponta a ponta para cliente, KAM e Atendimento",
+      "Garantir que nenhum crédito seja gerado sem conferência física aprovada"
+    ],
+    "objetivo_destaque": {
+      "titulo": "Objetivo do discovery",
+      "texto": "Entender o AS IS da devolução ponta a ponta, quem faz o quê, com quais dados e regras, e onde estão as maiores dores — para priorizar a primeira onda de melhorias."
+    },
+    "escopo_dentro": [
+      "Devoluções comerciais de produto acabado (avaria, erro de pedido, vencimento)",
+      "Clientes diretos (varejo e atacado)"
+    ],
+    "escopo_fora": [
+      "Recolhimento (recall) de qualidade",
+      "Devoluções de distribuidores com contrato próprio"
+    ],
+    "premissas": [
+      "ERP continua como sistema de registro fiscal e financeiro"
+    ],
+    "restricoes": [
+      "Mudanças fiscais dependem de aprovação do time Tributário"
+    ],
+    "metricas": [
+      {
+        "indicador": "Lead time solicitação → crédito",
+        "atual": "24 dias",
+        "meta": "≤ 10 dias",
+        "fonte": "Painel de Devoluções"
+      },
+      {
+        "indicador": "% devoluções com divergência",
+        "atual": "14%",
+        "meta": "< 8%",
+        "fonte": "Planilha de controle"
+      },
+      {
+        "indicador": "Ligações de status por devolução",
+        "atual": "1,9",
+        "meta": "< 0,5",
+        "fonte": "CRM"
+      }
+    ],
+    "sabemos": [
+      "Fluxo físico e fiscal estão bem definidos",
+      "Alçadas de aprovação por valor existem",
+      "Crédito só é gerado após entrada no ERP"
+    ],
+    "lacunas": [
+      "Quanto tempo cada etapa consome de fato (sem medição)",
+      "Critério de reaproveitamento × descarte por categoria",
+      "Quem é dono do status para o cliente"
+    ]
+  },
+  "pessoas": [
+    {
+      "id": "p_ana",
+      "nome": "Ana",
+      "cargo": "Analista de Atendimento Sr.",
+      "persona": "sac",
+      "papel": "entrevistado"
+    },
+    {
+      "id": "p_bruno",
+      "nome": "Bruno",
+      "cargo": "KAM Varejo",
+      "persona": "kam",
+      "papel": "entrevistado"
+    },
+    {
+      "id": "p_carla",
+      "nome": "Carla",
+      "cargo": "Analista de Logística Reversa",
+      "persona": "log",
+      "papel": "entrevistado"
+    },
+    {
+      "id": "p_davi",
+      "nome": "Davi",
+      "cargo": "Analista Fiscal",
+      "persona": "fis",
+      "papel": "entrevistado"
+    },
+    {
+      "id": "p_elisa",
+      "nome": "Elisa",
+      "cargo": "Coordenadora de Crédito",
+      "persona": "cred",
+      "papel": "validador"
+    },
+    {
+      "id": "p_gc",
+      "nome": "Gerente Comercial (a indicar)",
+      "cargo": "Gerente Comercial",
+      "papel": "aprovador"
+    },
+    {
+      "id": "p_spon",
+      "nome": "Fernanda",
+      "cargo": "Gerente de Customer Service",
+      "papel": "sponsor"
+    }
+  ],
+  "sessoes": [
+    {
+      "data": "2026-11-06",
+      "titulo": "Entrevistas individuais (Atendimento, KAM, Logística)",
+      "tipo": "entrevista",
+      "participantes": [
+        "Ana (Atendimento)",
+        "Bruno (KAM)",
+        "Carla (Logística Reversa)"
+      ],
+      "resumo": "Levantamento inicial dos fluxos 1 e 2."
+    },
+    {
+      "data": "2026-11-19",
+      "titulo": "Validação AS IS com todas as áreas",
+      "tipo": "validação",
+      "participantes": [
+        "Ana",
+        "Bruno",
+        "Carla",
+        "Davi (Fiscal)",
+        "Elisa (Crédito)"
+      ],
+      "resumo": "Fluxos 1 a 3 revisados passo a passo; aprovação do gerente comercial ficou a verificar."
+    }
+  ],
+  "validacao": {
+    "kick": "Validação AS IS · 19/11/2026",
+    "titulo": "O que mudou após a validação",
+    "descricao": "Sessão com Atendimento, KAM, Logística, Fiscal e Crédito. Fluxos 1 a 3 revisados.",
+    "cards": [
+      {
+        "titulo": "1 · Solicitação & aprovação",
+        "cor": "#00A6A6",
+        "itens": [
+          {
+            "tag": "ajustado",
+            "texto": "Aprovação do KAM acontece por e-mail, não no CRM."
+          },
+          {
+            "tag": "removido",
+            "texto": "Pré-aprovação automática por valor — não existe hoje."
+          },
+          {
+            "tag": "verificar",
+            "texto": "Se o Gerente Comercial aprova todas acima de R$ 30 mil ou só as recorrentes."
+          }
+        ]
+      },
+      {
+        "titulo": "2 · Coleta & recebimento",
+        "cor": "#7A5AF8",
+        "itens": [
+          {
+            "tag": "novo",
+            "texto": "Classificação de destino (reaproveitar, avaria, descarte) feita pela Logística."
+          },
+          {
+            "tag": "dor",
+            "texto": "14% das devoluções chegam com divergência físico × NF."
+          }
+        ]
+      },
+      {
+        "titulo": "3 · Fiscal & crédito",
+        "cor": "#2FA36B",
+        "itens": [
+          {
+            "tag": "confirmado",
+            "texto": "Crédito gerado semanalmente em lote."
+          },
+          {
+            "tag": "ajustado",
+            "texto": "Compensação em títulos é manual quando o cliente tem mais de um CNPJ."
+          }
+        ]
+      }
+    ],
+    "proximos_passos": [
+      "Medir tempo real por etapa em 30 devoluções",
+      "Confirmar alçada do Gerente Comercial"
+    ]
+  },
+  "macro": [
+    {
+      "id": "m1",
+      "titulo": "Solicitação",
+      "descricao": "Canais, registro e documentação",
+      "icone": "📨",
+      "cor": "#00A6A6",
+      "fluxo": "sol"
+    },
+    {
+      "id": "m2",
+      "titulo": "Aprovação",
+      "descricao": "Análise do motivo e alçadas",
+      "icone": "✅",
+      "cor": "#3B7DD8",
+      "fluxo": "sol"
+    },
+    {
+      "id": "m3",
+      "titulo": "Coleta & recebimento",
+      "descricao": "Transporte e conferência física",
+      "icone": "🚚",
+      "cor": "#7A5AF8",
+      "fluxo": "rec"
+    },
+    {
+      "id": "m4",
+      "titulo": "Fiscal",
+      "descricao": "Validação e escrituração da NF",
+      "icone": "🧾",
+      "cor": "#F4A641",
+      "fluxo": "fin"
+    },
+    {
+      "id": "m5",
+      "titulo": "Crédito ao cliente",
+      "descricao": "Nota de crédito e compensação",
+      "icone": "💳",
+      "cor": "#2FA36B",
+      "fluxo": "fin"
+    }
+  ],
+  "realimentacao": "Indicadores mensais de devolução (motivo, cliente, SKU) voltam para Vendas e Qualidade para atacar a causa raiz.",
+  "personas": [
+    {
+      "id": "sac",
+      "nome": "Analista de Atendimento",
+      "papel": "Customer Service",
+      "area": "Atendimento ao Cliente",
+      "quantidade": "8 pessoas",
+      "icone": "🎧",
+      "descricao": "Primeiro contato do cliente. Registra o caso, cobra documentação e responde dúvidas de status.",
+      "objetivos": [
+        "Resolver o caso no primeiro contato",
+        "Manter o cliente informado"
+      ],
+      "responsabilidades": [
+        "Registrar e documentar a solicitação",
+        "Criar ordem de devolução no ERP"
+      ],
+      "decisoes": [
+        "Se a documentação está completa"
+      ],
+      "dores": [
+        {
+          "texto": "Não tem visão do status nas outras áreas — precisa perguntar por e-mail",
+          "impacto": "alto"
+        }
+      ],
+      "ferramentas": [
+        "crm",
+        "erp",
+        "email"
+      ],
+      "rotina": "Diária: fila de casos no CRM às 8h e 14h",
+      "citacao": "Passo metade do dia respondendo 'cadê meu crédito?'"
+    },
+    {
+      "id": "kam",
+      "nome": "KAM",
+      "papel": "Key Account Manager",
+      "area": "Vendas",
+      "quantidade": "15 pessoas",
+      "icone": "🤝",
+      "descricao": "Dono da relação comercial. Aprova devoluções e negocia exceções com o cliente.",
+      "objetivos": [
+        "Preservar a relação com o cliente",
+        "Evitar devoluções indevidas que afetam o resultado"
+      ],
+      "decisoes": [
+        "Aprovar ou recusar a devolução até R$ 30 mil"
+      ],
+      "dores": [
+        "Recebe pedidos de aprovação por e-mail sem histórico do cliente"
+      ],
+      "ferramentas": [
+        "email",
+        "planilha",
+        "painel"
+      ],
+      "rotina": "Sob demanda, quando recebe o e-mail do Atendimento",
+      "citacao": "Eu aprovo no escuro: não sei quantas devoluções esse cliente já teve."
+    },
+    {
+      "id": "log",
+      "nome": "Analista de Logística Reversa",
+      "papel": "Logística",
+      "area": "CD Jacarandá",
+      "quantidade": "4 pessoas",
+      "icone": "📦",
+      "descricao": "Agenda coletas, confere o físico no CD e lança a entrada no ERP.",
+      "objetivos": [
+        "Receber e conferir no mesmo dia da chegada",
+        "Reduzir divergências"
+      ],
+      "decisoes": [
+        "Destino do produto devolvido (reaproveitar, avaria, descarte)"
+      ],
+      "ferramentas": [
+        "tms",
+        "erp",
+        "planilha"
+      ],
+      "rotina": "Diária: agenda coletas pela manhã, conferência à tarde"
+    },
+    {
+      "id": "fis",
+      "nome": "Analista Fiscal",
+      "papel": "Fiscal",
+      "area": "Finanças",
+      "quantidade": "3 pessoas",
+      "icone": "🧾",
+      "descricao": "Valida e escritura a NF de devolução emitida pelo cliente.",
+      "objetivos": [
+        "Zero autuação fiscal"
+      ],
+      "decisoes": [
+        "Recusar NF com dados incorretos"
+      ],
+      "ferramentas": [
+        "erp"
+      ],
+      "rotina": "Diária"
+    },
+    {
+      "id": "cred",
+      "nome": "Analista de Crédito & Cobrança",
+      "papel": "Contas a receber",
+      "area": "Finanças",
+      "quantidade": "5 pessoas",
+      "icone": "💳",
+      "descricao": "Gera a nota de crédito e compensa nos títulos em aberto do cliente.",
+      "objetivos": [
+        "Crédito correto e no prazo",
+        "Reduzir títulos em aberto"
+      ],
+      "decisoes": [
+        "Compensar em título ou reembolsar"
+      ],
+      "dores": [
+        "Recebe a lista de devoluções aptas por planilha"
+      ],
+      "ferramentas": [
+        "erp",
+        "planilha",
+        "painel"
+      ],
+      "rotina": "Semanal: lote de créditos às quintas; mensal: relatório"
+    }
+  ],
+  "fluxos": [
+    {
+      "id": "sol",
+      "nome": "1 · Solicitação & aprovação",
+      "cor": "#00A6A6",
+      "intro": "Validado em 19/11. A solicitação chega por vários canais, é registrada no CRM pelo Atendimento e aprovada pelo KAM por e-mail. Acima de R$ 30 mil, o Gerente Comercial também aprova.",
+      "destaques": [
+        "Diário",
+        "Aprovação por e-mail",
+        "Alçada R$ 30 mil"
+      ],
+      "raias": [
+        "sac",
+        "kam",
+        "Gerente Comercial",
+        "crm"
+      ],
+      "etapas": [
+        {
+          "id": "S1",
+          "raia": "sac",
+          "col": 0,
+          "titulo": "Recebe a solicitação do cliente",
+          "sistemas": [
+            "email",
+            "crm"
+          ],
+          "frequencia": "Diário",
+          "status": "ok",
+          "descricao": "Solicitações chegam por e-mail, telefone ou via KAM. O Atendimento abre um caso no CRM para cada pedido.",
+          "entradas": [
+            "E-mail / ligação do cliente"
+          ],
+          "saidas": [
+            "Caso aberto no CRM"
+          ],
+          "volume": "~65 solicitações/dia",
+          "esforco": "10 min por caso",
+          "dores": [
+            {
+              "texto": "Canais sem padrão: 30% chegam sem NF original anexada",
+              "impacto": "alto"
+            }
+          ],
+          "desejado": [
+            "Portal único de solicitação com campos obrigatórios"
+          ],
+          "fontes": [
+            "ent",
+            "val"
+          ],
+          "tarefas": [
+            {
+              "acao": "Ler a solicitação e identificar o cliente",
+              "como": "E-mail / telefone",
+              "saida": "Cliente identificado"
+            },
+            {
+              "acao": "Abrir caso no CRM",
+              "como": "Tipo 'Devolução'",
+              "saida": "Nº do caso"
+            },
+            {
+              "acao": "Pedir documentos faltantes ao cliente",
+              "como": "E-mail modelo",
+              "saida": "Pendência registrada"
+            }
+          ]
+        },
+        {
+          "id": "S2",
+          "raia": "sac",
+          "col": 1,
+          "titulo": "Valida documentação e prazo",
+          "sistemas": [
+            "crm",
+            "erp"
+          ],
+          "frequencia": "Diário",
+          "status": "ok",
+          "descricao": "Confere NF original, motivo, fotos (se avaria) e se está dentro do prazo de 30 dias da emissão.",
+          "regras": [
+            "RN01",
+            "RN02"
+          ],
+          "saidas": [
+            "Caso apto para aprovação"
+          ],
+          "dores": [
+            "Consulta da NF original exige trocar de sistema (CRM → ERP)"
+          ],
+          "fontes": [
+            "val"
+          ],
+          "tarefas": [
+            {
+              "acao": "Consultar NF original no ERP",
+              "como": "Consulta de notas",
+              "saida": "NF localizada"
+            },
+            {
+              "acao": "Checar prazo de 30 dias",
+              "como": "Data de emissão × data da solicitação",
+              "saida": "Dentro/fora do prazo"
+            },
+            {
+              "acao": "Anexar evidências ao caso",
+              "como": "CRM",
+              "saida": "Caso completo"
+            }
+          ]
+        },
+        {
+          "id": "S3",
+          "raia": "kam",
+          "col": 2,
+          "titulo": "Analisa motivo e aprova (até R$ 30 mil)",
+          "sistemas": [
+            "email",
+            "planilha"
+          ],
+          "frequencia": "Sob demanda",
+          "status": "ok",
+          "humor": "neg",
+          "descricao": "Atendimento envia e-mail ao KAM com os dados do caso. O KAM avalia motivo e histórico do cliente e responde aprovando ou recusando.",
+          "regras": [
+            "RN03"
+          ],
+          "entradas": [
+            "E-mail com resumo do caso"
+          ],
+          "saidas": [
+            "Aprovação / recusa por e-mail"
+          ],
+          "esforco": "Resposta média em 3 dias",
+          "dores": [
+            {
+              "texto": "Aprovação por e-mail sem histórico de devoluções do cliente",
+              "impacto": "alto"
+            },
+            {
+              "texto": "E-mails se perdem — Atendimento cobra o KAM 2× em média",
+              "impacto": "medio"
+            }
+          ],
+          "desejado": [
+            "Aprovar no próprio caso, vendo o histórico do cliente"
+          ],
+          "mudanca": "Antes: 'aprova no CRM'. Validado: a aprovação é por e-mail.",
+          "fontes": [
+            "val"
+          ],
+          "tarefas": [
+            {
+              "acao": "Ler o e-mail do Atendimento",
+              "como": "E-mail",
+              "saida": "—"
+            },
+            {
+              "acao": "Consultar histórico do cliente",
+              "como": "Planilha própria do KAM",
+              "saida": "Contexto do cliente",
+              "verificar": true
+            },
+            {
+              "acao": "Responder aprovando ou recusando",
+              "como": "E-mail",
+              "saida": "Decisão registrada no e-mail"
+            }
+          ]
+        },
+        {
+          "id": "S4",
+          "raia": "Gerente Comercial",
+          "col": 3,
+          "titulo": "Aprova devoluções acima da alçada",
+          "sistemas": [
+            "email"
+          ],
+          "frequencia": "Semanal",
+          "status": "val",
+          "descricao": "Devoluções acima de R$ 30 mil seguem para o Gerente Comercial, que consolida e aprova uma vez por semana.",
+          "regras": [
+            "RN03"
+          ],
+          "perguntas": [
+            "Aprova todas acima de R$ 30 mil ou só as de clientes recorrentes?"
+          ],
+          "fontes": [
+            "val"
+          ]
+        },
+        {
+          "id": "S5",
+          "raia": "sac",
+          "col": 4,
+          "titulo": "Cria ordem de devolução no ERP",
+          "sistemas": [
+            "erp"
+          ],
+          "frequencia": "Diário",
+          "status": "ok",
+          "descricao": "Com a aprovação, o Atendimento cria a ordem de devolução referenciando a NF original e informa o cliente para emitir a NF de devolução.",
+          "saidas": [
+            "Ordem de devolução",
+            "Instrução ao cliente para emitir NF de devolução"
+          ],
+          "fontes": [
+            "ent"
+          ],
+          "tarefas": [
+            {
+              "acao": "Criar ordem de devolução com referência à NF",
+              "como": "Tela de ordens",
+              "saida": "Nº da ordem"
+            },
+            {
+              "acao": "Enviar instruções de NF de devolução ao cliente",
+              "como": "E-mail modelo",
+              "saida": "Cliente orientado"
+            }
+          ]
+        },
+        {
+          "id": "S6",
+          "raia": "crm",
+          "col": 5,
+          "titulo": "Status automático para o cliente",
+          "frequencia": "Contínuo",
+          "status": "gap",
+          "descricao": "Não existe hoje. O cliente gostaria de receber atualizações automáticas a cada etapa.",
+          "desejado": [
+            "Notificação automática a cada mudança de status"
+          ],
+          "fontes": [
+            "val"
+          ]
+        }
+      ],
+      "removidos": [
+        {
+          "id": "S3x",
+          "titulo": "Pré-aprovação automática por valor",
+          "motivo": "Não existe: toda devolução passa pelo KAM, independentemente do valor."
+        }
+      ]
+    },
+    {
+      "id": "rec",
+      "nome": "2 · Coleta & recebimento",
+      "cor": "#7A5AF8",
+      "intro": "Validado em 19/11. A Logística Reversa agenda a coleta, confere o físico contra a NF de devolução e classifica o destino do produto antes de lançar a entrada no ERP.",
+      "destaques": [
+        "14% com divergência",
+        "Conferência manual"
+      ],
+      "raias": [
+        "log",
+        "Transportadora",
+        "erp"
+      ],
+      "etapas": [
+        {
+          "id": "L1",
+          "raia": "log",
+          "col": 0,
+          "titulo": "Agenda coleta com a transportadora",
+          "sistemas": [
+            "tms",
+            "email"
+          ],
+          "frequencia": "Diário",
+          "status": "ok",
+          "descricao": "Com a NF de devolução emitida, a Logística agenda a coleta no portal da transportadora.",
+          "dores": [
+            {
+              "texto": "Agendamento manual; coleta leva em média 6 dias",
+              "impacto": "medio"
+            }
+          ],
+          "fontes": [
+            "ent"
+          ],
+          "tarefas": [
+            {
+              "acao": "Verificar NF de devolução emitida",
+              "como": "E-mail do cliente",
+              "saida": "NF recebida"
+            },
+            {
+              "acao": "Agendar coleta",
+              "como": "Portal da transportadora",
+              "saida": "Protocolo de coleta"
+            }
+          ]
+        },
+        {
+          "id": "L2",
+          "raia": "Transportadora",
+          "col": 1,
+          "titulo": "Coleta e transporta até o CD",
+          "frequencia": "Sob demanda",
+          "status": "doc",
+          "descricao": "Transportadora coleta no cliente e entrega no CD Jacarandá.",
+          "fontes": [
+            "ent"
+          ]
+        },
+        {
+          "id": "L3",
+          "raia": "log",
+          "col": 2,
+          "titulo": "Confere físico × NF de devolução",
+          "sistemas": [
+            "planilha",
+            "erp"
+          ],
+          "frequencia": "Diário",
+          "status": "ok",
+          "humor": "neg",
+          "descricao": "Conferência item a item. Divergências são registradas na planilha e comunicadas ao Atendimento.",
+          "regras": [
+            "RN04"
+          ],
+          "volume": "~45 recebimentos/dia",
+          "dores": [
+            {
+              "texto": "14% das devoluções com divergência de quantidade ou SKU",
+              "impacto": "alto"
+            },
+            "Divergência comunicada por e-mail, sem prazo de resposta"
+          ],
+          "desejado": [
+            "Conferência com leitor de código de barras e divergência registrada no caso"
+          ],
+          "fontes": [
+            "val"
+          ],
+          "tarefas": [
+            {
+              "acao": "Contar volumes e conferir SKUs",
+              "como": "Manual, contra a NF",
+              "saida": "Contagem"
+            },
+            {
+              "acao": "Registrar divergência",
+              "como": "Planilha de controle",
+              "saida": "Linha de divergência"
+            },
+            {
+              "acao": "Avisar o Atendimento",
+              "como": "E-mail",
+              "saida": "—"
+            }
+          ]
+        },
+        {
+          "id": "L4",
+          "raia": "log",
+          "col": 3,
+          "titulo": "Classifica o destino do produto",
+          "sistemas": [
+            "planilha"
+          ],
+          "frequencia": "Diário",
+          "status": "ok",
+          "descricao": "Define se o produto volta ao estoque, vai para avaria ou descarte, conforme validade e condição da embalagem.",
+          "regras": [
+            "RN05"
+          ],
+          "mudanca": "Novo passo identificado na validação.",
+          "fontes": [
+            "val"
+          ],
+          "perguntas": [
+            "O critério muda por categoria (ex.: refrigerados)?"
+          ]
+        },
+        {
+          "id": "L5",
+          "raia": "erp",
+          "col": 4,
+          "titulo": "Entrada da devolução no estoque",
+          "sistemas": [
+            "erp"
+          ],
+          "frequencia": "Diário",
+          "status": "ok",
+          "descricao": "Logística lança a entrada no ERP no depósito correspondente ao destino. A entrada libera a etapa fiscal.",
+          "participantes": [
+            "log"
+          ],
+          "saidas": [
+            "Documento de material"
+          ],
+          "fontes": [
+            "ent"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fin",
+      "nome": "3 · Fiscal & crédito ao cliente",
+      "cor": "#2FA36B",
+      "intro": "Validado em 19/11. O Fiscal valida e escritura a NF de devolução; o Crédito gera notas de crédito em lote semanal e compensa nos títulos em aberto.",
+      "destaques": [
+        "Lote semanal",
+        "Compensação manual multi-CNPJ"
+      ],
+      "raias": [
+        "fis",
+        "cred",
+        "Solução (futuro)"
+      ],
+      "etapas": [
+        {
+          "id": "F1",
+          "raia": "fis",
+          "col": 0,
+          "titulo": "Valida a NF de devolução do cliente",
+          "sistemas": [
+            "erp"
+          ],
+          "frequencia": "Diário",
+          "status": "ok",
+          "descricao": "Confere CFOP, impostos e referência à NF original. NF incorreta é recusada e o cliente precisa emitir outra.",
+          "regras": [
+            "RN06"
+          ],
+          "dores": [
+            {
+              "texto": "9% das NFs recusadas por CFOP incorreto",
+              "impacto": "medio"
+            }
+          ],
+          "fontes": [
+            "val"
+          ],
+          "tarefas": [
+            {
+              "acao": "Conferir CFOP e impostos",
+              "como": "Tela de notas do ERP",
+              "saida": "NF válida / recusada"
+            },
+            {
+              "acao": "Comunicar recusa ao Atendimento",
+              "como": "E-mail",
+              "saida": "—"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "raia": "fis",
+          "col": 1,
+          "titulo": "Escritura a NF",
+          "sistemas": [
+            "erp"
+          ],
+          "frequencia": "Diário",
+          "status": "ok",
+          "descricao": "Escrituração da NF de entrada no ERP.",
+          "fontes": [
+            "ent"
+          ]
+        },
+        {
+          "id": "F3",
+          "raia": "cred",
+          "col": 2,
+          "titulo": "Gera notas de crédito em lote",
+          "sistemas": [
+            "erp",
+            "planilha"
+          ],
+          "frequencia": "Semanal",
+          "status": "ok",
+          "humor": "neg",
+          "descricao": "Às quintas, o Crédito recebe a planilha de devoluções aptas (entrada + NF escriturada) e gera as notas de crédito em lote.",
+          "regras": [
+            "RN07"
+          ],
+          "esforco": "1 dia por semana",
+          "dores": [
+            {
+              "texto": "Lote semanal adiciona até 7 dias ao lead time",
+              "impacto": "alto"
+            },
+            "Lista de aptas montada manualmente cruzando planilha e ERP"
+          ],
+          "desejado": [
+            "Crédito gerado automaticamente quando a devolução fica apta"
+          ],
+          "fontes": [
+            "val"
+          ],
+          "tarefas": [
+            {
+              "acao": "Montar lista de devoluções aptas",
+              "como": "Planilha × ERP",
+              "saida": "Lista da semana"
+            },
+            {
+              "acao": "Gerar notas de crédito",
+              "como": "Tela de créditos do ERP",
+              "saida": "Notas de crédito"
+            }
+          ]
+        },
+        {
+          "id": "F4",
+          "raia": "cred",
+          "col": 3,
+          "titulo": "Compensa crédito em títulos em aberto",
+          "sistemas": [
+            "erp"
+          ],
+          "frequencia": "Semanal",
+          "status": "ok",
+          "descricao": "Compensa a nota de crédito nos títulos do cliente; se não houver, programa reembolso.",
+          "dores": [
+            "Cliente com vários CNPJs exige compensação manual título a título"
+          ],
+          "fontes": [
+            "val"
+          ]
+        },
+        {
+          "id": "F5",
+          "raia": "cred",
+          "col": 4,
+          "titulo": "Publica indicadores de devolução",
+          "sistemas": [
+            "painel"
+          ],
+          "frequencia": "Mensal",
+          "status": "doc",
+          "participantes": [
+            "kam"
+          ],
+          "descricao": "Relatório mensal por motivo, cliente e SKU, usado pelos KAMs e por Qualidade.",
+          "fontes": [
+            "ent"
+          ]
+        },
+        {
+          "id": "F6",
+          "raia": "Solução (futuro)",
+          "col": 5,
+          "titulo": "Painel único de status ponta a ponta",
+          "frequencia": "Futuro",
+          "status": "fut",
+          "descricao": "Hipótese: um único status por devolução, visível para cliente, Atendimento e KAM, alimentado pelos eventos de cada área.",
+          "fontes": [
+            "val"
+          ]
+        }
+      ]
+    }
+  ],
+  "sistemas": [
+    {
+      "id": "erp",
+      "nome": "ERP",
+      "tipo": "ERP",
+      "descricao": "Ordens de devolução, entrada de mercadoria, fiscal e notas de crédito.",
+      "dados": [
+        "Ordens de devolução",
+        "Entradas no estoque",
+        "Notas fiscais",
+        "Títulos do cliente"
+      ],
+      "dono": "TI ERP",
+      "atualizacao": "Tempo real",
+      "status": "ok"
+    },
+    {
+      "id": "crm",
+      "nome": "CRM de Atendimento",
+      "tipo": "CRM",
+      "descricao": "Casos de atendimento ao cliente.",
+      "dados": [
+        "Casos tipo Devolução"
+      ],
+      "dono": "Customer Service",
+      "atualizacao": "Tempo real",
+      "integracoes": [
+        "Sem integração com o ERP"
+      ],
+      "dores": [
+        "Sem integração com o ERP: status da devolução não aparece no caso"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "planilha",
+      "nome": "Planilha de controle de devoluções",
+      "tipo": "Planilha compartilhada",
+      "descricao": "Controle paralelo de divergências e devoluções aptas ao crédito.",
+      "dados": [
+        "Divergências",
+        "Aptas para crédito"
+      ],
+      "dono": "Logística Reversa",
+      "atualizacao": "Manual, diária",
+      "dores": [
+        {
+          "texto": "Versões conflitantes e edição simultânea",
+          "impacto": "medio"
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "painel",
+      "nome": "Painel de Devoluções",
+      "tipo": "BI",
+      "descricao": "Indicadores mensais de devolução.",
+      "dados": [
+        "Motivo",
+        "Cliente",
+        "SKU",
+        "Lead time"
+      ],
+      "dono": "Crédito & Cobrança",
+      "atualizacao": "Mensal",
+      "status": "doc"
+    },
+    {
+      "id": "email",
+      "nome": "E-mail",
+      "tipo": "Comunicação",
+      "descricao": "Aprovações e comunicação entre áreas.",
+      "dono": "—",
+      "atualizacao": "—",
+      "status": "ok"
+    },
+    {
+      "id": "tms",
+      "nome": "Portal da transportadora",
+      "tipo": "Portal externo",
+      "descricao": "Agendamento de coletas.",
+      "dono": "Transportadora",
+      "atualizacao": "Tempo real",
+      "status": "doc",
+      "responde": "log"
+    }
+  ],
+  "regras": [
+    {
+      "id": "RN01",
+      "titulo": "Prazo para solicitar devolução",
+      "tipo": "prazo",
+      "descricao": "A solicitação deve ocorrer em até 30 dias da emissão da NF original.",
+      "formula": "data_solicitação − data_emissão_NF ≤ 30 dias",
+      "etapas": [
+        "S2"
+      ],
+      "dono": "Comercial",
+      "status": "ok",
+      "fontes": [
+        "val"
+      ]
+    },
+    {
+      "id": "RN02",
+      "titulo": "Documentação obrigatória",
+      "tipo": "validação",
+      "descricao": "NF original, motivo e fotos (quando avaria).",
+      "etapas": [
+        "S2"
+      ],
+      "dono": "Customer Service",
+      "status": "ok",
+      "fontes": [
+        "val"
+      ]
+    },
+    {
+      "id": "RN03",
+      "titulo": "Alçada de aprovação",
+      "tipo": "alçada",
+      "descricao": "KAM aprova até R$ 30 mil; acima, Gerente Comercial.",
+      "formula": "valor ≤ 30.000 → KAM\nvalor > 30.000 → KAM + Gerente Comercial",
+      "etapas": [
+        "S3",
+        "S4"
+      ],
+      "dono": "Comercial",
+      "status": "val",
+      "fontes": [
+        "val"
+      ]
+    },
+    {
+      "id": "RN04",
+      "titulo": "Tolerância de divergência",
+      "tipo": "validação",
+      "descricao": "Divergência acima de 2% do valor da NF bloqueia o crédito até acordo com o cliente.",
+      "formula": "|valor_físico − valor_NF| ÷ valor_NF > 2% → bloquear",
+      "etapas": [
+        "L3"
+      ],
+      "dono": "Logística + Crédito",
+      "status": "ok",
+      "fontes": [
+        "val"
+      ]
+    },
+    {
+      "id": "RN05",
+      "titulo": "Destino do produto devolvido",
+      "tipo": "política",
+      "descricao": "Validade ≥ 60% e embalagem íntegra → estoque; avaria → depósito de avaria; demais → descarte.",
+      "etapas": [
+        "L4"
+      ],
+      "dono": "Logística / Qualidade",
+      "status": "val",
+      "fontes": [
+        "val"
+      ]
+    },
+    {
+      "id": "RN06",
+      "titulo": "CFOP da NF de devolução",
+      "tipo": "validação",
+      "descricao": "CFOP deve corresponder à operação original (ex.: 5.202 / 6.202).",
+      "etapas": [
+        "F1"
+      ],
+      "dono": "Fiscal",
+      "status": "ok",
+      "fontes": [
+        "ent"
+      ]
+    },
+    {
+      "id": "RN07",
+      "titulo": "Devolução apta para crédito",
+      "tipo": "política",
+      "descricao": "Somente com entrada no estoque no ERP e NF escriturada.",
+      "formula": "apta = entrada ok ∧ NF escriturada ∧ sem bloqueio RN04",
+      "etapas": [
+        "F3"
+      ],
+      "dono": "Crédito",
+      "status": "ok",
+      "fontes": [
+        "val"
+      ]
+    }
+  ],
+  "indicadores": [
+    {
+      "id": "i1",
+      "nome": "Taxa de devolução",
+      "formula": "valor devolvido ÷ faturamento",
+      "atual": "1,7%",
+      "meta": "1,2%",
+      "frequencia": "Mensal",
+      "dono": "Comercial",
+      "fonte": "Painel de Devoluções"
+    },
+    {
+      "id": "i2",
+      "nome": "Lead time solicitação → crédito",
+      "formula": "data crédito − data abertura do caso",
+      "atual": "24 dias",
+      "meta": "≤ 10 dias",
+      "frequencia": "Mensal",
+      "dono": "Customer Service",
+      "fonte": "CRM + ERP (manual)"
+    }
+  ],
+  "calendario": {
+    "titulo": "Rotina semanal",
+    "nota": "Distribuição informada na validação de 19/11.",
+    "dias": [
+      {
+        "dia": "Segunda",
+        "eventos": [
+          {
+            "quando": "8h",
+            "quem": "Atendimento",
+            "oque": "Fila de casos do fim de semana"
+          }
+        ]
+      },
+      {
+        "dia": "Terça",
+        "eventos": [
+          {
+            "quando": "manhã",
+            "quem": "Logística",
+            "oque": "Agendamento de coletas da semana"
+          }
+        ]
+      },
+      {
+        "dia": "Quarta",
+        "eventos": [
+          {
+            "quando": "tarde",
+            "quem": "Gerente Comercial",
+            "oque": "Aprovação das devoluções acima da alçada"
+          }
+        ]
+      },
+      {
+        "dia": "Quinta",
+        "eventos": [
+          {
+            "quando": "dia todo",
+            "quem": "Crédito",
+            "oque": "Lote de notas de crédito",
+            "destaque": true
+          }
+        ]
+      },
+      {
+        "dia": "Sexta",
+        "eventos": [
+          {
+            "quando": "tarde",
+            "quem": "Crédito",
+            "oque": "Compensação e reembolsos"
+          }
+        ]
+      }
+    ]
+  },
+  "oportunidades": [
+    {
+      "id": "OP1",
+      "titulo": "Aprovação no caso com histórico do cliente",
+      "descricao": "KAM aprova no CRM vendo histórico de devoluções.",
+      "etapas": [
+        "S3"
+      ],
+      "personas": [
+        "kam",
+        "sac"
+      ],
+      "impacto": "alto",
+      "esforco": "medio",
+      "status": "hipótese"
+    },
+    {
+      "id": "OP2",
+      "titulo": "Crédito automático ao ficar apta",
+      "descricao": "Eliminar o lote semanal (até −7 dias).",
+      "etapas": [
+        "F3"
+      ],
+      "personas": [
+        "cred"
+      ],
+      "impacto": "alto",
+      "esforco": "baixo",
+      "status": "hipótese"
+    },
+    {
+      "id": "OP3",
+      "titulo": "Conferência com leitor e divergência no caso",
+      "etapas": [
+        "L3"
+      ],
+      "personas": [
+        "log"
+      ],
+      "impacto": "alto",
+      "esforco": "alto",
+      "status": "hipótese"
+    },
+    {
+      "id": "OP4",
+      "titulo": "Portal único de solicitação",
+      "etapas": [
+        "S1"
+      ],
+      "personas": [
+        "sac"
+      ],
+      "impacto": "medio",
+      "esforco": "medio",
+      "status": "hipótese"
+    }
+  ],
+  "solucao": {
+    "kick": "Futuro · hipótese a validar",
+    "titulo": "Onde uma solução se conectaria ao processo atual",
+    "descricao": "Hipóteses levantadas na validação, ainda sem decisão de solução.",
+    "pilares": [
+      {
+        "titulo": "1 · ENTRADA",
+        "cor": "#214761",
+        "itens": [
+          "Portal de solicitação",
+          "Documentos obrigatórios"
+        ]
+      },
+      {
+        "titulo": "2 · FLUXO",
+        "cor": "#00A6A6",
+        "itens": [
+          "Aprovação no caso",
+          "Divergência registrada no caso"
+        ]
+      },
+      {
+        "titulo": "3 · VISIBILIDADE",
+        "cor": "#2FA36B",
+        "itens": [
+          "Status único E2E",
+          "Notificação ao cliente"
+        ]
+      }
+    ],
+    "tabela": {
+      "titulo": "Pontos de aterrissagem",
+      "colunas": [
+        "Ponto hoje",
+        "Onde vive",
+        "Quem altera",
+        "Como a solução atuaria"
+      ],
+      "linhas": [
+        [
+          "Aprovação do KAM",
+          "E-mail",
+          "KAM",
+          "Aprovação no caso com histórico"
+        ],
+        [
+          "Lista de aptas ao crédito",
+          "Planilha",
+          "Crédito",
+          "Gatilho automático pela entrada + NF"
+        ]
+      ]
+    },
+    "decisoes": [
+      {
+        "titulo": "Dono do status para o cliente",
+        "texto": "Atendimento ou Comercial? Decisão aberta."
+      }
+    ]
+  },
+  "perguntas": [
+    {
+      "id": "q_sol",
+      "titulo": "Solicitação & aprovação",
+      "cor": "#00A6A6",
+      "quem": "kam",
+      "itens": [
+        {
+          "texto": "Por onde chegam as solicitações hoje e em que proporção?",
+          "resposta": "E-mail 55%, telefone 25%, via KAM 20%.",
+          "quem": "sac"
+        },
+        {
+          "texto": "O Gerente Comercial aprova todas acima de R$ 30 mil ou só as de clientes recorrentes?",
+          "quem": "p_gc",
+          "bloqueia": true
+        },
+        "Existe registro formal das recusas e seus motivos?"
+      ]
+    },
+    {
+      "id": "q_log",
+      "titulo": "Coleta & recebimento",
+      "cor": "#7A5AF8",
+      "quem": "log",
+      "itens": [
+        {
+          "texto": "Qual o tempo médio entre a NF de devolução e a chegada ao CD?",
+          "resposta": "~6 dias (estimativa da Logística, sem medição)."
+        },
+        "O critério de destino muda por categoria?"
+      ]
+    },
+    {
+      "id": "q_fin",
+      "titulo": "Fiscal & crédito",
+      "cor": "#2FA36B",
+      "quem": "cred",
+      "itens": [
+        {
+          "texto": "É possível gerar crédito diariamente sem impacto fiscal?",
+          "quem": "fis",
+          "bloqueia": true
+        },
+        "Quantos clientes têm múltiplos CNPJs?"
+      ]
+    }
+  ],
+  "glossario": [
+    {
+      "termo": "CFOP",
+      "definicao": "Código Fiscal de Operações e Prestações."
+    },
+    {
+      "termo": "Devolução apta",
+      "definicao": "Devolução com entrada no estoque e NF escriturada, sem bloqueio por divergência."
+    },
+    {
+      "termo": "KAM",
+      "definicao": "Key Account Manager — responsável comercial pelo cliente."
+    },
+    {
+      "termo": "ERP",
+      "definicao": "Sistema de gestão da empresa: ordens, estoque, notas e títulos."
+    },
+    {
+      "termo": "NF",
+      "definicao": "Nota fiscal."
+    }
+  ],
+  "fontes": [
+    {
+      "id": "ent",
+      "descricao": "Entrevistas individuais — 06/11/2026",
+      "tipo": "entrevista",
+      "data": "2026-11-06"
+    },
+    {
+      "id": "val",
+      "descricao": "Validação AS IS com todas as áreas — 19/11/2026",
+      "tipo": "reunião",
+      "data": "2026-11-19"
+    }
+  ]
+}
