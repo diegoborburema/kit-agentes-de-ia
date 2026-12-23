@@ -14,7 +14,8 @@ Banco de perguntas, não questionário: escolha de 3 a 5 por rodada, de um tema 
 | Quantifique | Quantas vezes? Quanto tempo? Quantas pessoas? Quanto custa um erro? |
 | Siga o artefato | O que entra, o que sai e para quem vai: o fluxo aparece sozinho |
 | Exceções | "E quando não dá certo?" "O que muda no fim do mês, em promoção, com cliente grande?" |
-| 5 porquês | Em cada dor, até uma causa acionável. Registre a causa, não a solução |
+| 5 porquês | Em cada dor de impacto alto, até uma causa acionável. Registre-a em `causa`, não a solução |
+| Medir | Nas atividades críticas: quanto tempo leva fazer? Quanto tempo fica parado antes de seguir? Quantos por dia ou mês? É medido ou estimado, e por quem? "Não sabemos" vale: registre assim e não insista |
 | AS IS ≠ TO BE | "Deveria ser…" vai para `desejado` ou `oportunidades`, e a conversa volta ao hoje |
 | Glossário vivo | Toda sigla nova entra no glossário na hora |
 
@@ -34,8 +35,9 @@ Banco de perguntas, não questionário: escolha de 3 a 5 por rodada, de um tema 
 **3 · Personas.** Quem é, quantas pessoas? Pelo que é cobrada? O que decide, até que alçada? O que faz todo dia, toda semana, todo mês? Com que ferramentas? O que mais atrapalha? Inclua quem aprova, quem recebe o resultado e o cliente final. Quem não será entrevistado pode ser raia com nome livre.
 *Pronto:* cada raia de persona com objetivos, dores e ferramentas.
 
-**4 · Fluxos, atividade por atividade.** O que dispara? Quem faz? Com que frequência, em que momento? Em que sistema ou planilha? O que recebe e o que entrega, para quem? Passo a passo? Quanto tempo, que volume? Que critério usa para decidir? O que dá errado, com que frequência e consequência? Como se sente fazendo? O que mudaria? Alguém mais participa?
-*Pronto:* toda atividade com descrição, responsável, frequência, sistema e 2 tarefas.
+**4 · Fluxos, atividade por atividade.** O que dispara? Quem faz? Com que frequência, em que momento? Em que sistema ou planilha? O que recebe e o que entrega, para quem? Passo a passo? Que critério usa para decidir? O que dá errado, com que frequência e consequência? Como se sente fazendo? O que mudaria? Alguém mais participa?
+Ao fechar cada fluxo, proponha as críticas, com o motivo, e pergunte a quem responde pelo processo: "Se só pudéssemos olhar 3 destas, seriam estas?" Costumam ser de 2 a 5 por fluxo; se quase todas parecem críticas, peça para priorizar. Para as confirmadas, meça.
+*Pronto:* toda atividade com descrição, responsável, frequência, sistema e 2 tarefas; críticas confirmadas e medidas.
 
 **5 · Dados e ferramentas.** Para que serve aqui? Que dados usa? Quem é o dono? Com que frequência atualiza? De onde vem e para onde vai? É confiável? Há versões paralelas?
 *Pronto:* toda ferramenta citada com dono e atualização.
@@ -47,7 +49,7 @@ Banco de perguntas, não questionário: escolha de 3 a 5 por rodada, de um tema 
 *Pronto:* frequência em todas as atividades.
 
 **8 · Dores e oportunidades.** Quais têm mais impacto (tempo, dinheiro, serviço, risco)? Falta alguma? Alguma não é mais verdade? Causa das principais? Que melhorias o time já imaginou, com que esforço?
-*Pronto:* dores com impacto; oportunidades com impacto e esforço.
+*Pronto:* dores com impacto, e causa nas de impacto alto; oportunidades com impacto e esforço.
 
 **9 · Validação.** Skill `mapa-validacao`.
 

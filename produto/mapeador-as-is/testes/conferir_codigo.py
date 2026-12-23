@@ -200,6 +200,87 @@ def teste_posicao():
     ok([x["col"] for x in d2["fluxos"][0]["etapas"]] == [x["col"] for x in M.normalizar_ids(copy.deepcopy(EX))["fluxos"][0]["etapas"]], "tirar fecha a coluna")
 
 
+def mapa_pronto():
+    """Um mapa que cumpre todos os critérios, menos o aceite."""
+    et = [{"id": f"P{i}", "titulo": f"Passo {i}", "raia": "cap", "status": "ok" if i < 3 else "doc", "descricao": "d", "frequencia": "Diário", "sistemas": ["erp"],
+           "entradas": ["e"], "tarefas": [{"acao": "a"}, {"acao": "b"}]} for i in range(4)]
+    et[0].update(critica="sim", critica_quem="Marcos", dores=[{"texto": "Atrasa", "impacto": "alto", "causa": "Fila única"}],
+                 medidas={"execucao": {"valor": "10 min", "base": "estimado"}, "espera": {"base": "não sabemos"}, "volume": {"valor": 1200, "base": "medido", "fonte": "ERP, nov/26"}})
+    d = M.novo_mapa("Pronto")
+    d.update(contexto={"descricao": "d", "problema": "p", "objetivos": ["o"], "escopo_dentro": ["e"], "metricas": [{"indicador": "i"}]},
+             personas=[{"id": "cap", "nome": "CAP"}], sistemas=[{"id": "erp", "nome": "ERP", "descricao": "d", "dono": "TI", "atualizacao": "diária"}],
+             regras=[{"id": "R1", "titulo": "Alçada", "descricao": "d", "dono": "CAP", "status": "ok", "etapas": ["P0"]}],
+             macro=[{"id": f"m{i}", "titulo": "m"} for i in range(3)], fluxos=[{"id": "f", "nome": "F", "raias": ["cap"], "etapas": et}],
+             perguntas=[{"id": "q", "titulo": "Q", "itens": [{"texto": "Existe SLA?", "bloqueia": True, "resposta": "Não"}]}])
+    return M.normalizar_ids(d)
+
+
+def abertos(d):
+    P = M.calcular_pendencias(d)
+    return [c["id"] for c in P["prontidao"]["criterios"] if not c["ok"]], P["etapa"]
+
+
+def teste_prontidao():
+    print("5. Prontidão e aceite")
+    d = mapa_pronto()
+    ok(abertos(d) == (["aceite"], "validacao"), "completo, sem aceite: pronto, ainda em validação", abertos(d))
+    ok(M.calcular_pendencias(d)["prontidao"]["pronto"], "atividade não crítica sem validação não segura o marco")
+
+    def com(**k):
+        x = copy.deepcopy(d)
+        x["fluxos"][0]["etapas"][0].update(k)
+        return abertos(x)[0]
+    med = d["fluxos"][0]["etapas"][0]["medidas"]
+    ok(com(critica_quem=None) == ["criticas", "aceite"], "crítica sem o nome de quem confirmou é só sugestão", com(critica_quem=None))
+    ok(com(critica="nao") == ["criticas", "validadas", "medidas", "dores", "regras", "dados", "aceite"], "sem atividade crítica não há prontidão", com(critica="nao"))
+    ok(com(status="val") == ["validadas", "aceite"], "crítica não validada")
+    ok(com(medidas=dict(med, espera={})) == ["medidas", "aceite"], "medida que falta")
+    ok(com(medidas=dict(med, volume={"valor": "9", "base": "medido"})) == ["medidas", "aceite"], "medido sem fonte não vale")
+    ok(com(medidas=None, esforco="10 min", volume="9") == ["medidas", "aceite"], "texto antigo pede a base")
+    ok(com(dores=[{"texto": "x", "impacto": "alto"}]) == ["dores", "aceite"], "dor alta sem causa")
+    x = copy.deepcopy(d)
+    x["fluxos"][0]["etapas"][1]["dores"] = [{"texto": "x", "impacto": "alto"}]
+    ok("criticas" in abertos(x)[0], "dor de impacto alto sugere atividade crítica")
+    x = copy.deepcopy(d)
+    x["perguntas"][0]["itens"][0].pop("resposta")
+    x["validacao"] = {"revisar": ["CONFLITO · Atividade [P0] Passo 0 — votos", "CONFLITO · Atividade [P3] Passo 3 — votos", "CONFLITO · Persona [cap] CAP — votos"]}
+    x["fluxos"][0]["etapas"][3]["status"] = "val"
+    x["meta"]["etapa"] = "validado"
+    ok(abertos(x) == (["perguntas", "conflitos", "aceite"], "validacao"), "bloqueio, conflito e etapa escrita à mão", abertos(x))
+    c = next(c for c in M.calcular_pendencias(x)["prontidao"]["criterios"] if c["id"] == "conflitos")["faltam"]
+    ok(len(c) == 2 and "P0" not in str(c), "conflito resolvido no mapa deixa de contar", c)
+    vazio = copy.deepcopy(d)
+    vazio.update(contexto={}, regras=[])
+    for s in vazio["fluxos"][0]["etapas"]:
+        for k in ("critica", "medidas", "dores"):
+            s.pop(k, None)
+        s["status"] = "ok"
+    ok(abertos(vazio)[1] == "entrevistas", "tudo ok com o resto vazio não vira validado", abertos(vazio))
+
+    s = Sala()
+    s.por("Mapa.html", d)
+    t = s.rodar({"acao": "ler"})
+    ok("PRONTO PARA O ACEITE" in t and "· CRÍTICA" in t, "ler mostra a prontidão", t)
+    ok("falta \"quem\"" in s.rodar({"acao": "aceite"}), "aceite sem nome é recusado")
+    ok("NÃO GRAVADO" in s.rodar({"acao": "atualizar", "bloco": bl(projeto="Pronto", set={"aceites": [{"quem": "Eu"}]})}), "aceite não entra por outro campo")
+    t = s.rodar({"acao": "aceite", "quem": "Marcos", "papel": "Gerente de CAP", "data": "2026-12-23"})
+    m = s.mapa(t)["mapa"]
+    ok(m["aceites"] == [{"quem": "Marcos", "data": "2026-12-23", "versao": 1, "papel": "Gerente de CAP"}] and abertos(m) == ([], "validado"), "aceite registrado", m.get("aceites"))
+    ok("NADA MUDOU" not in t and "aceito por Marcos" in s.rodar({"acao": "ver", "itens": ["prontidao"]}), "ver prontidao")
+    t = s.rodar({"acao": "atualizar", "bloco": bl(projeto="Pronto", upsert={"kpis": [{"rotulo": "a", "valor": "1"}]})})
+    ok(abertos(s.mapa(t)["mapa"])[1] == "validado", "mudança fora do processo não derruba o aceite")
+    t = s.rodar({"acao": "atualizar", "bloco": bl(projeto="Pronto", upsert={"etapas": [{"id": "P1", "dores": [{"texto": "Nova", "impacto": "alto"}]}]})})
+    m = s.mapa(t)["mapa"]
+    ok(abertos(m) == (["criticas", "medidas", "dores", "aceite"], "validacao") and "depois do aceite de Marcos" in t, "mudou o processo: o aceite cai", abertos(m))
+    t = s.rodar({"acao": "aceite", "quem": "Marcos"})
+    ok("NÃO GRAVADO" in t and "ressalvas" in t, "critério em aberto pede ressalvas", t)
+    t = s.rodar({"acao": "aceite", "quem": "Marcos", "ressalvas": "A dor nova fica para a próxima onda"})
+    m = s.mapa(t)["mapa"]
+    ok(len(m["aceites"]) == 2 and len(m["aceites"][-1]["em_aberto"]) == 3 and abertos(m)[1] == "validado", "aceite com ressalvas guarda o que ficou em aberto", m["aceites"])
+    t = s.rodar({"acao": "aceite", "quem": "marcos", "retirar": True})
+    ok(abertos(s.mapa(t)["mapa"])[1] == "validacao", "retirar o aceite", t)
+
+
 def ordena(x):
     if isinstance(x, dict):
         return {k: ordena(v) for k, v in sorted(x.items()) if k not in ("_rev", "data", "t")}
@@ -223,6 +304,13 @@ def blocos_aleatorios(rng):
         {"upsert": {"perguntas": [{"id": "q_log", "itens": [{"texto": "O critério de destino muda por categoria?", "resposta": "Sim"}, "Nova?", {"id": "0", "quem": "sac"}, {"id": "9"}]}, {"id": "qn", "titulo": "N", "itens": ["a", "b"]}],
                     "personas": [{"id": "sac", "dores": None}, {"id": "p_ana", "nome": "Repetido"}], "kpis": [{"rotulo": "Taxa de devolução sobre o faturamento", "valor": "3%"}, {"valor": "1"}], "glossario": [["Novo", "def"]],
                     "sessoes": [{"data": "2027-01-05", "titulo": "E", "planejada": True, "participantes": ["Ana"]}], "xyz": []}, "campo": 1},
+        {"upsert": {"etapas": [dict(e, critica=rng.choice(["sim", "nao", "sugerida", True, "talvez", None]), critica_quem=rng.choice(["Fernanda", None]),
+                                    medidas=rng.choice([{"espera": {"valor": "2 dias", "base": "medido", "fonte": rng.choice(["ERP", None])}}, {"volume": {"base": "Não sabemos"}, "execucao": {"valor": 0, "base": "estimada"}},
+                                                        {"espera": "1 dia"}, {"volume": {"valor": "9", "base": "chute"}}, {"custo": {"valor": "9"}}, None]))]},
+         "listas": {"etapas": [dict(e, dores=[{"texto": "Dor alta", "impacto": "alto", "causa": rng.choice(["c", None])}])]}},
+        {"aceite": rng.choice([{"quem": "Fernanda", "ressalvas": "r"}, {"quem": "Fernanda"}, {"quem": ""}, {"quem": "Zé", "retirar": True}])},
+        {"aceite": {"quem": "Elisa", "ressalvas": "r", "data": "2026-12-01"}},
+        {"set": {"validacao": {"revisar": ["CONFLITO · Tarefa [S3#1] t — votos", "CONFLITO · Regra [RN03] r — votos", "CONFLITO · Regra [RN01] r — votos", "CONFLITO · Pergunta [q_sol#2] p — votos", "outra coisa"]}}},
         {"upsert": {"fluxos": [{"id": "novo", "nome": "Novo", "raias": ["sac"], "etapas": [{"id": "X1", "titulo": "X", "raia": "sac", "col": 0}, {"id": "X2", "titulo": "Y", "raia": "sac", "antes": "X1"}]}, {"id": "sol", "raias": ["sac"]}]}},
     ]
     return [dict(copy.deepcopy(o), mapa_asis="atualizacao", projeto=EX["meta"]["projeto"]) for o in rng.sample(ops, rng.randint(1, 4))]
@@ -247,8 +335,8 @@ def estado_aleatorio(rng, autor, d):
     return o
 
 
-def teste_paridade(n=60):
-    print("5. Script × JavaScript do HTML")
+def teste_paridade(n=120):
+    print("6. Script × JavaScript do HTML")
     if not shutil.which("node"):
         print("  (sem Node: comparação pulada)")
         return
@@ -269,6 +357,15 @@ def teste_paridade(n=60):
         if P:
             casos.append({"tipo": "pend", "mapa": d})
             meus.append(P)
+            if i % 3 == 0:  # o mapa quase pronto, com um critério mexido
+                x = mapa_pronto()
+                s = x["fluxos"][0]["etapas"][0]
+                [lambda: None, lambda: s.update(status="val"), lambda: s.pop("critica_quem"), lambda: s["medidas"].pop("espera"),
+                 lambda: s.update(dores=["solta"]), lambda: x.update(aceites=[{"quem": "Z", "data": "2026-12-01", "versao": 1}]),
+                 lambda: x.update(aceites=[{"quem": "Z", "versao": 1, "mudou": "2026-12-02"}]), lambda: x["meta"].update(etapa="handoff"),
+                 lambda: s.update(sistemas=["Papel"]), lambda: x["regras"][0].pop("dono")][i // 3 % 10]()
+                casos.append({"tipo": "pend", "mapa": x})
+                meus.append(M.calcular_pendencias(x))
         a, b = estado_aleatorio(rng, "Ana", base), estado_aleatorio(rng, rng.choice(["Bia", "Ana", "Caio"]), base)
         casos.append({"tipo": "juntar", "mapa": base, "a": a, "b": b})
         j = M.juntar_estados(a, b)
@@ -293,6 +390,7 @@ def teste_paridade(n=60):
             a = [(b["bloco"], b["minutos"], b["objetivos"], b["bloqueia"], b["entrevistado"]) for b in js["pauta"]]
             b = [(b["id"], b["minutos"], b["objetivos"], b["bloqueia"], b["entrevistado"]) for b in py["pauta"]]
             ok(a == b and js["etapa"] == py["etapa"] and js["progresso"]["completos"] == py["completos"] and js["progresso"]["total"] == py["total"], f"caso {i}: mesma pauta", (a, b))
+            ok(ordena(js["prontidao"]) == ordena(py["prontidao"]), f"caso {i}: mesma prontidão", dif(js["prontidao"], py["prontidao"]))
         elif c["tipo"] == "juntar":
             ok({k: ordena(js[k]) for k in "vncq"} == {k: ordena(py[k]) for k in "vncq"}, f"caso {i}: mesma junção de votos", dif({k: js[k] for k in "vncq"}, {k: py[k] for k in "vncq"}))
         else:
@@ -336,7 +434,7 @@ def dif(a, b, p=""):
 
 
 def teste_pacote():
-    print("6. Pacote")
+    print("7. Pacote")
     sys.path.insert(0, str(RAIZ / "ferramentas"))
     import conferir_limites
     import montar_skills
@@ -370,7 +468,7 @@ def teste_pacote():
 
 
 def teste_exemplos():
-    print("7. Exemplos da skill de formato")
+    print("8. Exemplos da skill de formato")
     md = (AGENTE / "pacote/skills/mapa-formato/SKILL.md").read_text(encoding="utf-8")
     s = Sala()
     pedidos = [json.loads(x) for x in re.findall(r"~~~json\n(.*?)~~~", md, re.S)]
@@ -381,7 +479,7 @@ def teste_exemplos():
 
 
 if __name__ == "__main__":
-    for t in (teste_comandos, teste_validacao, teste_duas_pastas, teste_posicao, teste_paridade, teste_pacote, teste_exemplos):
+    for t in (teste_comandos, teste_validacao, teste_duas_pastas, teste_posicao, teste_prontidao, teste_paridade, teste_pacote, teste_exemplos):
         if len(sys.argv) < 2 or t.__name__ in sys.argv[1:]:
             t()
     print(f"\n{N - len(FALHAS)} de {N} conferências passaram.")

@@ -16,7 +16,8 @@ Para ver antes de instalar: baixe o [`exemplo.html`](exemplo.html) (clique nele 
    - o que falta, e com quem.
 4. **Planeja as próximas conversas:** quem ouvir, em que ordem, por quanto tempo e com quais perguntas.
 5. **Junta a validação do time.** Cada pessoa marca ✓, ✎, ✕ ou ? no próprio mapa. Quando duas discordam, ele mostra os dois lados e o time decide.
-6. **Não inventa.** O que ninguém disse vira pergunta. Só fica "validado" o que quem executa confirmou.
+6. **Diz se o mapa está pronto.** São 11 critérios, centrados nas atividades críticas: confirmadas pelo negócio, validadas por quem executa, com tempo de execução, espera e volume. O agente mostra o que falta; o aceite é de uma pessoa, com nome e data.
+7. **Não inventa.** O que ninguém disse vira pergunta. Só fica "validado" o que quem executa confirmou.
 
 Ele não desenha a solução, não envia mensagens e não avalia pessoas.
 
@@ -73,10 +74,12 @@ Dá para colar as instruções e anexar os `SKILL.md` como arquivos. Sem o scrip
    - **▶ Modo sessão:** você conduz com a pessoa na sala, e o mapa mostra um item por vez;
    - **cópias:** cada pessoa se identifica em 👤, valida o que é dela, salva e devolve o arquivo.
 4. **Anexe todas as cópias** e peça "incorporar". O agente mostra o que vai mudar e os votos diferentes antes de gravar a v2.
+5. **Peça o aceite.** Pergunte "está pronto?". Quando o negócio aceitar, diga quem foi: o agente registra o nome, a data e a versão. Dá para aceitar com ressalvas. Se o processo mudar depois, o aceite deixa de valer.
 
 ## Comandos durante a conversa
 
 - **"o que falta"**: a pauta por pessoa.
+- **"está pronto?"**: os critérios do aceite e o que falta.
 - **"mapa"**: o último arquivo.
 - **"ver <item>"**: o conteúdo de uma atividade, persona, ferramenta ou regra.
 - **"desfazer"**: volta a gravação anterior da conversa.
@@ -98,7 +101,8 @@ O mapa leva nomes, cargos e o que cada pessoa validou, e circula como um arquivo
 
 | Versão | Situação |
 |---|---|
-| 1.0.0 | Proposta. O código passa na conferência automática ([`testes/conferir_codigo.py`](testes/conferir_codigo.py)). A primeira versão gerou o mapa de exemplo no Copilot; a bateria de perguntas de controle em conversa ainda não rodou |
+| 1.1.0 | Proposta. Critério de saída, atividades críticas, medidas e aceite. O código passa na conferência automática ([`testes/conferir_codigo.py`](testes/conferir_codigo.py)); a bateria de perguntas de controle em conversa ainda não rodou |
+| 1.0.0 | Primeira versão pública |
 
 ## Arquivos desta pasta
 

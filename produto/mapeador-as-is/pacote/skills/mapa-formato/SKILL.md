@@ -62,7 +62,7 @@ Tudo tem `id`, salvo indicação. Ids curtos, sem espaço nem acento, estáveis;
 | `glossario` | Sem id: **termo**, **definicao** |
 | `sessoes` | Sem id: **data** + **titulo**, tipo (`entrevista`, `validação`, `workshop`), participantes[], resumo, planejada (`true` = agendada) |
 
-**`set.meta`:** titulo, area, responsavel (o PM), manchete (um `**trecho**` fica em destaque), resumo, status (selo do topo), etapa (`preparacao`, `entrevistas`, `validacao`, `validado`, `handoff`), proximo_marco `{titulo, data, quem_decide}`. A versão e a revisão são do script.
+**`set.meta`:** titulo, area, responsavel (o PM), manchete (um `**trecho**` fica em destaque), resumo, status (selo do topo), etapa (`entrevistas`, `validacao`, `handoff`; `validado` vem do aceite, veja `mapa-validacao`), proximo_marco `{titulo, data, quem_decide}`. A versão e a revisão são do script.
 
 **`set.contexto`:** descricao, problema, por_que_agora, objetivos[], objetivo_destaque `{titulo, texto}`, escopo_dentro[], escopo_fora[], premissas[], restricoes[], metricas[] `{indicador, atual, meta, fonte}`, sabemos[], lacunas[].
 
@@ -74,8 +74,22 @@ Datas em `AAAA-MM-DD`. `**negrito**` funciona nos textos longos. Impacto e esfor
 
 - **Nova:** `id`, `fluxo`, `titulo`, `raia` (quem executa; uma só) e, se for o caso, `apos` ou `antes` de outra atividade.
 - **Existente:** `id` e só os campos que mudam. Outro `fluxo` move a atividade.
-- **Campos:** descricao, frequencia, sistemas[] (ids), entradas[], saidas[], participantes[] (outras personas), regras[] (ids), dores[] (texto ou `{texto, impacto}`), desejado[], formula, volume, esforco, humor (`pos`, `neu`, `neg`), status, mudanca, fontes[], tarefas[] `{acao, como, saida, verificar}`.
+- **Campos:** descricao, frequencia, sistemas[] (ids), entradas[], saidas[], participantes[] (outras personas), regras[] (ids), dores[] (texto ou `{texto, impacto, quanto, causa}`), desejado[], formula, critica, medidas, humor (`pos`, `neu`, `neg`), status, mudanca, fontes[], tarefas[] `{acao, como, saida, verificar}`.
 - Ao mesmo tempo que outra: a mesma `col` (número da coluna) nas duas.
+
+**Atividade crítica.** `critica`: `"sugerida"`, `"sim"` ou `"nao"`, com `critica_motivo`. Sugira quando a atividade tem dor de impacto alto (o script já sugere sozinho), decide algo com alçada ou para o processo se falhar. `"sim"` e `"nao"` só valem com `critica_quem`, o nome de quem do negócio confirmou.
+
+**Medidas**, obrigatórias só nas críticas: `"medidas": {"execucao": {…}, "espera": {…}, "volume": {…}}`. Cada uma tem `valor` (texto, com a unidade), `base` e `fonte`:
+
+| `base` | Quando |
+|---|---|
+| `medido` | Saiu de um sistema, relatório ou amostra; `fonte` é obrigatória |
+| `estimado` | Alguém estimou; diga quem em `fonte` |
+| `nao_sabemos` | Perguntou, e ninguém sabe. Sem `valor` |
+
+Execução é o tempo de quem faz; espera, o tempo parado até a próxima atividade. Só preencha o que foi perguntado: medida não perguntada fica de fora, nunca como `nao_sabemos`.
+
+**Dor:** `quanto` traz frequência, erro ou retrabalho ("2 em 10 voltam, 1 h cada"); `causa`, o que os porquês mostraram. Para completar uma dor que já existe, use `listas`: `{"texto": "<a dor>", "causa": "..."}`.
 
 | Status | Quando |
 |---|---|
@@ -102,6 +116,7 @@ Cada grupo tem `id`, `titulo`, `quem` (id de quem responde) e `itens`. Item: tex
 | Contexto | descrição, problema, objetivos, escopo, métricas |
 | Visão E2E | 3 macroetapas e fluxos detalhados |
 | Atividade | descrição, frequência, sistema, 2 tarefas, entradas ou saídas, status `ok` |
+| Atividade crítica | o de cima, a confirmação do negócio, as 3 medidas, impacto em toda dor e causa nas de impacto alto |
 | Persona | descrição, objetivos, dores, ferramentas, rotina |
 | Ferramenta | descrição, dono, atualização |
 | Regra | descrição ou fórmula, dono, status `ok` |
@@ -112,7 +127,7 @@ Abertura:
 
 ~~~json
 {"acao": "novo", "projeto": "Reembolso de Despesas", "bloco": {"mapa_asis": "atualizacao", "projeto": "Reembolso de Despesas", "resumo": "Rodada 1: abertura",
- "set": {"meta": {"area": "Finanças", "responsavel": "PM do discovery", "etapa": "preparacao", "proximo_marco": {"titulo": "Validação com Contas a Pagar", "data": "2027-01-20", "quem_decide": "Gerente de CAP"}},
+ "set": {"meta": {"area": "Finanças", "responsavel": "PM do discovery", "proximo_marco": {"titulo": "Validação com Contas a Pagar", "data": "2027-01-20", "quem_decide": "Gerente de CAP"}},
   "contexto": {"descricao": "Colaboradores pedem reembolso pelo Sistema de Despesas; CAP confere e paga.", "problema": "O reembolso leva em média 25 dias (relatório do sistema, nov/26).", "objetivos": ["Reduzir o prazo para 10 dias"]}},
  "upsert": {"personas": [{"id": "cap", "nome": "Analista de Contas a Pagar", "papel": "Confere e paga"}, {"id": "colab", "nome": "Colaborador", "papel": "Pede o reembolso"}],
   "pessoas": [{"id": "p_ana", "nome": "Ana", "cargo": "Analista de CAP", "persona": "cap", "papel": "entrevistado"}, {"id": "p_marcos", "nome": "Marcos", "cargo": "Gerente de CAP", "papel": "sponsor"}],
@@ -134,7 +149,7 @@ Ajustes:
 
 ~~~json
 {"acao": "atualizar", "bloco": {"mapa_asis": "atualizacao", "projeto": "Reembolso de Despesas", "resumo": "Rodada 3: ajustes",
- "upsert": {"etapas": [{"id": "S3", "descricao": "Compara o recibo com o lançamento e devolve se faltar algo.", "status": "ok"}], "perguntas": [{"id": "q_abert", "itens": [{"id": "0", "resposta": "Cerca de 1.200 por mês (relatório do sistema)"}]}]},
+ "upsert": {"etapas": [{"id": "S3", "descricao": "Compara o recibo com o lançamento e devolve se faltar algo.", "status": "ok", "critica": "sim", "critica_quem": "Marcos", "critica_motivo": "O pagamento só sai depois dela", "medidas": {"execucao": {"valor": "5 min por recibo", "base": "estimado", "fonte": "Ana"}, "espera": {"base": "nao_sabemos"}, "volume": {"valor": "1.200 por mês", "base": "medido", "fonte": "Relatório do sistema, nov/26"}}}], "perguntas": [{"id": "q_abert", "itens": [{"id": "0", "resposta": "Cerca de 1.200 por mês (relatório do sistema)"}]}]},
  "listas": {"etapas": [{"id": "S1", "tarefas": [{"id": "1", "como": "App ou site"}, {"acao": "Enviar para aprovação"}], "dores": ["O app cai no fim do mês"]}]},
  "remover": {"etapas": [{"id": "S2", "motivo": "A aprovação é automática no sistema"}]}}}
 ~~~

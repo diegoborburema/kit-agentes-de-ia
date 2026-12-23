@@ -18,7 +18,9 @@ COL_NOME = {"pessoas": "pessoa", "personas": "persona", "sistemas": "ferramenta"
             "kpis": "KPI", "glossario": "termo do glossário", "fontes": "fonte", "sessoes": "sessão",
             "perguntas": "grupo de perguntas", "extras": "seção extra"}
 SET_OBJ = ["meta", "contexto", "validacao", "solucao", "calendario"]
-CAMPOS_BLOCO = ["mapa_asis", "projeto", "resumo", "set", "upsert", "listas", "substituir", "remover", "versao_base"]
+CAMPOS_BLOCO = ["mapa_asis", "projeto", "resumo", "set", "upsert", "listas", "substituir", "remover", "aceite", "versao_base"]
+# o que o aceite do negócio cobre: mudou algo aqui, o aceite anterior deixa de valer
+COBERTO = ["contexto", "macro", "personas", "fluxos", "sistemas", "regras", "indicadores"]
 CH_ITEM = ["texto", "acao", "indicador", "titulo", "nome", "termo", "rotulo", "oque", "dia"]
 FORA_DO_ITEM = ("id", "apos", "antes", "novo", "remover")
 
@@ -557,7 +559,12 @@ def aplicar_bloco(base, b, R):
     for k in b:
         if k not in CAMPOS_BLOCO:
             R.avisos.append(f"Campo '{k}' do bloco foi ignorado (use set, upsert, listas ou remover).")
-    st, up, ls, rm = (b.get(k) if isinstance(b.get(k), dict) else {} for k in ("set", "upsert", "listas", "remover"))
+    retrato = json.dumps({k: d.get(k) for k in COBERTO}, sort_keys=True)
+    for k in ("set", "upsert", "listas", "remover"):
+        if isinstance(b.get(k), dict) and "aceites" in b[k]:
+            R.erros.append(f'{k}.aceites: o aceite do negócio só entra pelo campo "aceite" do bloco.')
+    st, up, ls, rm = ({c: v for c, v in b[k].items() if c != "aceites"} if isinstance(b.get(k), dict) else {}
+                      for k in ("set", "upsert", "listas", "remover"))
     for k, v in st.items():
         antes = json.dumps(d.get(k), sort_keys=True)
         if k in SET_OBJ and isinstance(v, dict):
@@ -660,7 +667,100 @@ def aplicar_bloco(base, b, R):
             remover_item(d, c, x, R)
     if not (isinstance(st.get("meta"), dict) and st["meta"].get("data")):
         d["meta"]["data"] = hoje_iso()
+    if json.dumps({k: d.get(k) for k in COBERTO}, sort_keys=True) != retrato:
+        for a in arr(d.get("aceites")):
+            if not a.get("mudou"):
+                a["mudou"] = hoje_iso()
+                R.avisos.append(f"O processo mudou depois do aceite de {a.get('quem')}: ele não vale mais para este mapa.")
+    if b.get("aceite") is not None:
+        registrar_aceite(d, b["aceite"], R)
     return d
+
+
+def aceite_vigente(d):
+    return next((a for a in reversed(arr(d.get("aceites"))) if isinstance(a, dict) and not a.get("mudou")), None)
+
+
+def registrar_aceite(d, x, R):
+    """O aceite tem nome, data e a versão aceita. Com critério em aberto, só passa com as ressalvas do negócio."""
+    quem = str(x.get("quem") or "").strip() if isinstance(x, dict) else ""
+    if not quem:
+        R.erros.append('aceite: falta "quem", a pessoa do negócio que aceitou o mapa.')
+        return
+    lista = arr(d.get("aceites"))
+    if x.get("retirar"):
+        d["aceites"] = [a for a in lista if a.get("mudou") or norm(a.get("quem")) != norm(quem)]
+        if len(d["aceites"]) == len(lista):
+            R.avisos.append(f"Não há aceite de {quem} para retirar.")
+        else:
+            R.reg("remover", "aceite", quem)
+        return
+    if R.erros:
+        return
+    abertos = [c["titulo"] for c in calcular_pendencias(d)["prontidao"]["criterios"] if not c["ok"] and c["id"] != "aceite"]
+    if abertos and not x.get("ressalvas"):
+        R.erros.append(f"aceite: {len(abertos)} critério(s) em aberto ({'; '.join(abertos)}). Para aceitar assim mesmo, escreva em "
+                       '"ressalvas" o que o negócio aceitou deixar em aberto.')
+        return
+    a = {"quem": quem, "data": x.get("data") or hoje_iso(), "versao": d["meta"].get("versao") or 1}
+    for k in ("papel", "ressalvas"):
+        if x.get(k):
+            a[k] = x[k]
+    if abertos:
+        a["em_aberto"] = abertos
+    d["aceites"] = [y for y in lista if y.get("mudou") or norm(y.get("quem")) != norm(quem)] + [a]
+    R.reg("registrar", "aceite", f"{quem} · v{a['versao']}" + (" · com ressalvas" if x.get("ressalvas") else ""))
+
+
+# ---------------------------------------------------------------- atividade crítica e medidas
+MEDIDAS = [("execucao", "tempo de execução", "esforco"), ("espera", "tempo de espera", ""), ("volume", "volume", "volume")]
+
+
+def critica_de(s):
+    """"sim", "nao", "sugerida" ou "". Dor de impacto alto já sugere; "sim" e "nao" só valem com o nome de quem confirmou."""
+    if (s.get("status") or "doc") in ("gap", "fut"):
+        return ""
+    v = valor_critica(s)
+    if v in ("sim", "nao") and s.get("critica_quem"):
+        return v
+    alta = any(isinstance(x, dict) and norm(x.get("impacto")) == "alto" for x in arr(s.get("dores")))
+    return "sugerida" if v in ("sim", "sugerida") or alta else ""
+
+
+def valor_critica(s):
+    v = s.get("critica")
+    return "sim" if v is True else "nao" if v is False else norm(v).strip()
+
+
+def base_medida(x):
+    b = re.sub(r"[_\s]+", " ", norm(x)).strip()
+    return {"medida": "medido", "estimada": "estimado", "nao sabemos": "nao_sabemos", "nao sei": "nao_sabemos"}.get(b, b)
+
+
+def medida_de(s, k):
+    """{valor, base, fonte} de uma medida. Mapas antigos têm só o texto em esforco e volume, sem a base."""
+    m = s.get("medidas") if isinstance(s.get("medidas"), dict) else {}
+    x = m.get(k)
+    if x in (None, "", {}):
+        x = s.get(next(c for n, _, c in MEDIDAS if n == k))
+    x = x if isinstance(x, dict) else {"valor": x}
+    v = x.get("valor")
+    return {"valor": "" if v is None else str(v).strip(), "base": base_medida(x.get("base")), "fonte": x.get("fonte") or ""}
+
+
+def falta_medida(s, k):
+    nome, m = next(r for n, r, _ in MEDIDAS if n == k), medida_de(s, k)
+    if m["base"] == "nao_sabemos":
+        return ""
+    if not m["valor"]:
+        return nome
+    if m["base"] not in ("medido", "estimado"):
+        return f"{nome} (medido ou estimado?)"
+    return f"fonte do {nome}" if m["base"] == "medido" and not m["fonte"] else ""
+
+
+def texto_dor(x):
+    return str(x.get("texto") or "") if isinstance(x, dict) else str(x)
 
 
 def validar_mapa(d, R):
@@ -702,6 +802,18 @@ def validar_mapa(d, R):
             r = s.get("raia")
             if not (0 <= r < len(raias) if eh_inteiro(r) else r in raias):
                 R.erros.append(f"Atividade {s.get('id')}: a raia '{r}' não está nas raias do fluxo {f.get('id')}.")
+            if valor_critica(s) not in ("", "sim", "nao", "sugerida"):
+                R.erros.append(f"Atividade {s.get('id')}: \"critica\" é sim, nao ou sugerida.")
+            elif valor_critica(s) in ("sim", "nao") and not s.get("critica_quem"):
+                R.avisos.append(f"Atividade {s.get('id')}: sem \"critica_quem\" (quem do negócio confirmou), \"critica\" não vale como confirmação.")
+            md = s.get("medidas")
+            if md is not None and not isinstance(md, dict):
+                R.erros.append(f"Atividade {s.get('id')}: \"medidas\" é um objeto com execucao, espera e volume.")
+            for k in md if isinstance(md, dict) else ():
+                if k not in [n for n, _, _ in MEDIDAS]:
+                    R.erros.append(f"Atividade {s.get('id')}: a medida '{k}' não existe (use execucao, espera e volume).")
+                elif medida_de(s, k)["base"] not in ("", "medido", "estimado", "nao_sabemos"):
+                    R.erros.append(f"Atividade {s.get('id')}: a \"base\" de {k} é medido, estimado ou nao_sabemos.")
             for x in arr(s.get("regras")):
                 if x not in regras:
                     R.avisos.append(f"Atividade {s['id']} cita a regra '{x}', que não existe.")
@@ -716,6 +828,8 @@ def validar_mapa(d, R):
     for m in arr(d.get("macro")):
         if m.get("fluxo") and not achar_fluxo(d, m["fluxo"]):
             R.avisos.append(f"Macroetapa {m.get('id')} aponta para o fluxo '{m['fluxo']}', que não existe.")
+    if d["meta"].get("etapa") in ("validado", "handoff") and not aceite_vigente(d):
+        R.avisos.append(f"A etapa \"{d['meta']['etapa']}\" só vale com o aceite do negócio: até lá, o mapa segue em validação.")
 
 
 def simular(base, bloco):

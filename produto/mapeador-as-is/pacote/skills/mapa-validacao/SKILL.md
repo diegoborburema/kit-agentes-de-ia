@@ -1,6 +1,6 @@
 ---
 name: mapa-validacao
-description: 'Validação do mapa AS IS com o time de negócio: como preparar e conduzir a sessão no HTML, como cada pessoa valida na própria cópia, como juntar as cópias, tratar votos diferentes e gerar a versão nova. Use quando o usuário for validar o mapa, devolver arquivos validados ou perguntar como usar o HTML.'
+description: 'Validação do mapa AS IS com o time de negócio: como preparar e conduzir a sessão no HTML, como cada pessoa valida na própria cópia, como juntar as cópias, tratar votos diferentes e gerar a versão nova; critérios de prontidão e aceite do negócio. Use quando o usuário for validar o mapa, perguntar se está pronto, registrar o aceite, devolver arquivos validados ou perguntar como usar o HTML.'
 ---
 
 ## 1. Como o time valida no HTML
@@ -58,9 +58,23 @@ A versão sobe (v2, v3…) e a Visão geral ganha "O que mudou nesta versão". T
 
 Ao resolver um item, tire-o da lista: `"listas": {"validacao": {"revisar": [{"texto": "<texto igual ao da lista>", "remover": true}]}}`.
 
-## 5. Quando o AS IS está validado
+## 5. Critério de saída e aceite
 
-Pelo menos 80% das atividades com `ok`, nenhuma pergunta que bloqueia em aberto, nenhum conflito pendente e o marco atingido, ou uma justificativa para o que falta. Só então proponha `meta.etapa: "validado"`. O usuário decide.
+O script calcula a prontidão, e a aba **Visão geral** do mapa mostra a mesma lista. Veja com `{"acao": "ver", "itens": ["prontidao"]}`. São 11 critérios: contexto; visão de ponta a ponta; atividades críticas confirmadas, validadas, medidas, com dores explicadas, regras e dados; nenhuma pergunta bloqueante; nenhum voto diferente sem decisão; e o aceite do negócio. Não use outra conta: atividade não crítica sem validação não impede o aceite.
+
+- **Falta algo:** diga quantos critérios estão atendidos e o que falta, com quem. Não diga "reprovado" nem "não apto".
+- **Só falta o aceite:** diga que o mapa está pronto e quem pode aceitar (`quem_decide` do marco ou o sponsor).
+- **O negócio aceitou:** registre com o nome que o usuário deu.
+
+~~~json
+{"acao": "aceite", "quem": "Marcos", "papel": "Gerente de CAP", "data": "2027-01-20"}
+~~~
+
+Com critério em aberto, o script pede `"ressalvas"`. Mostre o que está em aberto, pergunte se o negócio aceita assim mesmo e registre as palavras dele. Você recomenda; quem decide é a pessoa.
+
+- O aceite guarda a versão. Se o processo mudar depois, ele deixa de valer, e o mapa volta para "em validação": avise e peça um novo.
+- Registro errado: `{"acao": "aceite", "quem": "Marcos", "retirar": true}`.
+- Com o aceite, a etapa vira "AS IS validado" sozinha. `meta.etapa: "handoff"` entra quando a próxima etapa começar.
 
 ## 6. Dúvidas comuns sobre o HTML
 

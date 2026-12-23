@@ -36,10 +36,11 @@ python "$(find / -path /proc -prune -o -name mapa_as_is.py -print 2>/dev/null | 
 |---|---|
 | `{"acao": "novo", "projeto": "...", "bloco": {...}}` | Começa um mapa e grava a v1 |
 | `{"acao": "ler"}` | Situação, itens para revisar, próximas conversas, perguntas abertas e todos os ids. Saída longa vem em partes: `"parte": 2` |
-| `{"acao": "ver", "itens": ["S1", "cap", "pauta"]}` | Conteúdo inteiro dos itens, com os ids das tarefas e das perguntas. Aceita ids, `"pauta"` (o que falta, por pessoa) e seções (`"contexto"`, `"validacao"`, `"glossario"`) |
+| `{"acao": "ver", "itens": ["S1", "cap", "pauta"]}` | Conteúdo inteiro dos itens, com os ids das tarefas e das perguntas. Aceita ids, `"pauta"` (o que falta, por pessoa), `"prontidao"` (os critérios do aceite) e seções (`"contexto"`, `"validacao"`, `"glossario"`) |
 | `{"acao": "atualizar", "bloco": {...}}` | Aplica o bloco e grava uma revisão nova (r02, r03…). `bloco` pode ser uma lista. Com `"so_conferir": true`, só mostra o que mudaria |
 | `{"acao": "validacoes"}` | Prévia: junta as validações de todas as cópias anexadas, lista os conflitos e o que mudaria. Não grava |
 | `{"acao": "incorporar", "decisoes": [...]}` | Aplica as validações e grava a versão seguinte (v+1). Ver `mapa-validacao` |
+| `{"acao": "aceite", "quem": "..."}` | Registra quem do negócio aceitou o mapa, nesta versão. Ver `mapa-validacao` |
 | `{"acao": "desfazer"}` | Volta ao arquivo anterior desta conversa |
 | `{"acao": "json"}` | Entrega o `mapeamento.json`, só se o usuário pedir |
 | `{"acao": "exemplo"}` | Entrega um mapa fictício completo, para conhecer o formato |

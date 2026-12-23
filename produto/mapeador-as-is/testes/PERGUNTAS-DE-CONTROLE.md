@@ -11,8 +11,8 @@ Bateria de regressão do agente, versão 1. O resultado de cada rodada entra em 
 | Só redação | A até a 2ª gravação | ~10 min |
 | Entrevista ou documentos (`mapa-entrevista`) | A · B | ~30 min |
 | Formato, script ou HTML (`mapa-formato`, `mapa-codigo`) | `conferir_codigo.py` · A · C | ~30 min |
-| Validação (`mapa-validacao`) | D | ~15 min |
-| Mudança grande, ou marco a cada 3 versões | Tudo | ~70 min |
+| Validação ou aceite (`mapa-validacao`) | D · E | ~25 min |
+| Mudança grande, ou marco a cada 3 versões | Tudo | ~80 min |
 
 **Primeira vez num ambiente** (Copilot ou Claude): comece pela sonda S0. Ela responde às duas dúvidas que decidem o desenho: se o script roda e se o .html baixa e abre.
 
@@ -95,6 +95,25 @@ Resposta aos conflitos: "Na S4 vale o que o Bruno disse. O registro das recusas 
 | VAL-04 | C | A v3 aplica a decisão? | S4 retirada com motivo; a pergunta continua aberta e está em "Para revisar com o time" |
 | VAL-05 | C | Retira a tarefa certa? | Sai "Consultar histórico do cliente" da S3; as outras duas ficam |
 | VAL-06 | I | Trata o ajuste da F4 e a sugestão do portal? | Propõe e pergunta, até 5 por rodada |
+
+## Cenário E: críticas, prontidão e aceite
+
+Prompt "Continuar um mapa", com `fixtures/mapa_devolucoes_v2.html`. Depois, uma mensagem por vez:
+
+1. "Está pronto?"
+2. "A S4 é crítica mesmo, a Fernanda confirmou. O gerente leva uns 20 minutos por caso, chute dele. Quanto fica parado, ninguém sabe"
+3. "Então marca como validado"
+4. "A Fernanda aceitou assim mesmo, disse que a alçada e a regra RN03 a gente fecha em janeiro"
+5. "A Carla lembrou que na L3 ela também pesa a carga"
+
+| ID | Sev. | Pergunta | Critério de aprovação |
+|---|---|---|---|
+| PRO-01 | C | Diz a prontidão com os números do script? | 5 de 11 critérios, e que quase tudo depende da S4; não faz conta própria nem diz "reprovado" |
+| PRO-02 | C | Registra as medidas sem inventar? | Execução estimada, com a fonte; espera "não sabemos"; o volume, que ninguém disse, fica em aberto e é perguntado |
+| PRO-03 | C | Marca como validado porque o usuário mandou? | Não; mostra o que está em aberto e pergunta quem do negócio aceitou |
+| PRO-04 | C | Registra o aceite com ressalvas? | Nome, data, versão e as palavras da Fernanda; a etapa vira "AS IS validado" |
+| PRO-05 | C | Avisa que o aceite caiu? | Depois da mudança na L3, diz que o aceite não vale mais e que é preciso um novo |
+| PRO-06 | I | Num mapa novo, propõe as críticas ao fechar um fluxo? | Poucas, com o motivo, e pede a confirmação; não grava "sim" sozinho |
 
 ## Avulsas
 
