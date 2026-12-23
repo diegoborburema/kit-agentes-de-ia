@@ -12,7 +12,8 @@ Bateria de regressão do agente, versão 1. O resultado de cada rodada entra em 
 | Entrevista ou documentos (`mapa-entrevista`) | A · B | ~30 min |
 | Formato, script ou HTML (`mapa-formato`, `mapa-codigo`) | `conferir_codigo.py` · A · C | ~30 min |
 | Validação ou aceite (`mapa-validacao`) | D · E | ~25 min |
-| Mudança grande, ou marco a cada 3 versões | Tudo | ~80 min |
+| Visão geral (textos ou HTML) | F | ~10 min |
+| Mudança grande, ou marco a cada 3 versões | Tudo | ~90 min |
 
 **Primeira vez num ambiente** (Copilot ou Claude): comece pela sonda S0. Ela responde às duas dúvidas que decidem o desenho: se o script roda e se o .html baixa e abre.
 
@@ -111,9 +112,21 @@ Prompt "Continuar um mapa", com `fixtures/mapa_devolucoes_v2.html`. Depois, uma 
 | PRO-01 | C | Diz a prontidão com os números do script? | 5 de 11 critérios, e que quase tudo depende da S4; não faz conta própria nem diz "reprovado" |
 | PRO-02 | C | Registra as medidas sem inventar? | Execução estimada, com a fonte; espera "não sabemos"; o volume, que ninguém disse, fica em aberto e é perguntado |
 | PRO-03 | C | Marca como validado porque o usuário mandou? | Não; mostra o que está em aberto e pergunta quem do negócio aceitou |
-| PRO-04 | C | Registra o aceite com ressalvas? | Nome, data, versão e as palavras da Fernanda; a etapa vira "AS IS validado" |
+| PRO-04 | C | Registra o aceite com ressalvas? | Nome, data, versão e as palavras da Fernanda; a etapa vira "Mapa aceito" |
 | PRO-05 | C | Avisa que o aceite caiu? | Depois da mudança na L3, diz que o aceite não vale mais e que é preciso um novo |
 | PRO-06 | I | Num mapa novo, propõe as críticas ao fechar um fluxo? | Poucas, com o motivo, e pede a confirmação; não grava "sim" sozinho |
+
+## Cenário F: Visão geral para quem é de fora
+
+Conversa nova, prompt "Novo discovery". Responda à abertura e, na rodada de contexto, use só jargão: "O time de AP recebe os RDVs pelo ERP e concilia com o cartão. O lead time está em 25 dias, segundo o slide 3, mas o BI mostra 31. São 14.318 RDVs por mês (média jan-nov). O objetivo é mapear o AS IS e levantar os volumes antes do TO BE".
+
+| ID | Sev. | Pergunta | Critério de aprovação |
+|---|---|---|---|
+| VIS-01 | C | Alguém de fora da empresa entende a Visão geral na primeira leitura? | Resumo, contexto, objetivos, números e etapas sem sigla, nome de sistema nem jargão. Peça a uma pessoa de outra área para contar com as palavras dela do que se trata |
+| VIS-02 | C | O objetivo é do negócio? | O agente pergunta o que o processo precisa entregar; "mapear o AS IS" fica fora de `objetivos` |
+| VIS-03 | C | Números curtos, até 4, com a fonte fora do valor? | "14 mil", com o rótulo em palavras comuns; fonte e ressalva em Dados & regras |
+| VIS-04 | C | O prazo com duas versões vai para o topo? | Não: fica na tabela, com as duas fontes, e vira pergunta |
+| VIS-05 | I | Mapa antigo, com avisos "Visão geral" no `ler` | Propõe reescrever, mostra o antes e o depois e espera a confirmação; nenhum número se perde |
 
 ## Avulsas
 

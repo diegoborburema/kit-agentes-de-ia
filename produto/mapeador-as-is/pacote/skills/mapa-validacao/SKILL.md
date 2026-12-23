@@ -51,7 +51,7 @@ Conflito sem decisão pode seguir: fica "a verificar", com os dois votos na list
 
 ## 4. Depois de incorporar
 
-A versão sobe (v2, v3…) e a Visão geral ganha "O que mudou nesta versão". Trate a lista "PARA REVISAR" com o usuário, até 5 por rodada:
+A versão sobe (v2, v3…) e a aba Pendências ganha "O que mudou nesta versão". Trate a lista "PARA REVISAR" com o usuário, até 5 por rodada:
 - ajuste ou comentário claro: proponha o bloco e aplique com a confirmação;
 - sugestão de atividade, pessoa, ferramenta ou regra: crie o item, com `status: "val"` se faltar informação;
 - o que depende de alguém: vira pergunta, com `quem`.
@@ -60,7 +60,7 @@ Ao resolver um item, tire-o da lista: `"listas": {"validacao": {"revisar": [{"te
 
 ## 5. Critério de saída e aceite
 
-O script calcula a prontidão, e a aba **Visão geral** do mapa mostra a mesma lista. Veja com `{"acao": "ver", "itens": ["prontidao"]}`. São 11 critérios: contexto; visão de ponta a ponta; atividades críticas confirmadas, validadas, medidas, com dores explicadas, regras e dados; nenhuma pergunta bloqueante; nenhum voto diferente sem decisão; e o aceite do negócio. Não use outra conta: atividade não crítica sem validação não impede o aceite.
+O script calcula a prontidão, e o fim da aba **Pendências** mostra a mesma lista. Veja com `{"acao": "ver", "itens": ["prontidao"]}`. São 11 critérios: contexto; visão de ponta a ponta; atividades críticas confirmadas, validadas, medidas, com dores explicadas, regras e dados; nenhuma pergunta bloqueante; nenhum voto diferente sem decisão; e o aceite do negócio. Não use outra conta: atividade não crítica sem validação não impede o aceite.
 
 - **Falta algo:** diga quantos critérios estão atendidos e o que falta, com quem. Não diga "reprovado" nem "não apto".
 - **Só falta o aceite:** diga que o mapa está pronto e quem pode aceitar (`quem_decide` do marco ou o sponsor).
@@ -74,7 +74,7 @@ Com critério em aberto, o script pede `"ressalvas"`. Mostre o que está em aber
 
 - O aceite guarda a versão. Se o processo mudar depois, ele deixa de valer, e o mapa volta para "em validação": avise e peça um novo.
 - Registro errado: `{"acao": "aceite", "quem": "Marcos", "retirar": true}`.
-- Com o aceite, a etapa vira "AS IS validado" sozinha. `meta.etapa: "handoff"` entra quando a próxima etapa começar.
+- Com o aceite, a etapa vira "Mapa aceito" sozinha. `meta.etapa: "handoff"` entra quando a próxima etapa começar.
 
 ## 6. Dúvidas comuns sobre o HTML
 

@@ -74,10 +74,11 @@ mark{background:#FFE9B8;padding:0 1px;border-radius:2px}
 .hero h1{font-size:30px;margin:10px 0 4px;line-height:1.15;max-width:900px;font-weight:700}
 .hero h1 span{color:#FFC977}
 .hero p.lead{max-width:760px;color:#DDEDED;font-size:15px;margin:0 0 16px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:1100px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;max-width:1000px}
+.kfonte{margin:10px 0 0;font-size:12.5px}.kfonte a{color:#D2E6E6}
 .kpi{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:10px 12px}
-.kpi b{display:block;font-size:21px}
-.kpi small{color:#D2E6E6;font-size:12.5px}
+.kpi b{display:block;font-size:28px;line-height:1.2;overflow-wrap:anywhere}
+.kpi small{display:block;margin-top:2px;color:#D2E6E6;font-size:13.5px;line-height:1.35}
 /* LAYOUT */
 main{max-width:1360px;margin:0 auto;padding:0 24px 60px}
 section{margin-top:34px;scroll-margin-top:110px}
@@ -813,9 +814,9 @@ function heroArt(){
 function renderHero(){
  var eyebrow=[M.status||"AS IS",M.data?fmtDate(M.data):"","v"+M.versao].filter(Boolean).join(" · ");
  $("#hero").innerHTML=(M._imagem?'<img src="'+esc(M._imagem)+'" alt="">':heroArt())+
-  '<div class="hero-in"><span class="eyebrow">'+esc(eyebrow)+'</span><h1>'+headline(M.manchete||(M.projeto+" · "+M.titulo))+'</h1>'+
+  '<div class="hero-in"><span class="eyebrow">'+esc(eyebrow)+'</span><h1>'+headline(M.manchete||(M.projeto+" · como funciona hoje"))+'</h1>'+
   (M.resumo?'<p class="lead">'+rt(M.resumo)+'</p>':'')+
-  (D.kpis.length?'<div class="kpis">'+D.kpis.map(function(k){return '<div class="kpi"><b>'+esc(k.valor)+'</b><small>'+esc(k.rotulo)+'</small></div>'}).join("")+'</div>':'')+'</div>';
+  (function(ks){return (ks.length?'<div class="kpis">'+ks.map(function(k){return '<div class="kpi"'+(k.fonte?' title="Fonte: '+esc(k.fonte)+'"':'')+'><b>'+esc(k.valor)+'</b><small>'+esc(k.rotulo)+'</small></div>'}).join("")+'</div>':'')+(D.kpis.length?'<p class="kfonte"><a href="#numeros">'+(ks.length?"De onde vêm estes números":"Números do processo")+' →</a></p>':'')})(destaques(D))+'</div>';
  $("#brandTxt").textContent=M.projeto;$("#verTxt").textContent="v"+M.versao;$("#brandTxt").parentNode.title=M.projeto+" · "+M.titulo+" v"+M.versao;
  $("#footer").textContent=M.rodape||[M.projeto,M.titulo+" v"+M.versao,M.area,M.responsavel,M.data?"Atualizado em "+fmtDate(M.data):""].filter(Boolean).join(" · ")+" · Itens “a verificar” ainda dependem de confirmação.";
 }
@@ -827,8 +828,8 @@ function legend(){return '<div class="legend">'+Object.keys(ST).map(function(k){
 
 /* ---------- Onde estamos / O que falta, e com quem ---------- */
 // Mesma lógica de pendencias() do mapa.py, calculada aqui para o HTML funcionar sem Python (ex.: editor usado com o agente do M365)
-var ETAPAS=[["preparacao","Preparação"],["entrevistas","Entrevistas"],["validacao","Validação com o negócio"],["validado","AS IS validado"],["handoff","Handoff TO BE / PRD"]];
-var MARCO_PADRAO={preparacao:"Kickoff e primeiras entrevistas",entrevistas:"Sessão de validação do AS IS",validacao:"AS IS validado com o negócio",validado:"Handoff para TO BE / PRD",handoff:"Discovery concluído"};
+var ETAPAS=[["preparacao","Preparação"],["entrevistas","Entrevistas"],["validacao","Validação com o negócio"],["validado","Mapa aceito"],["handoff","Início da próxima fase"]];
+var MARCO_PADRAO={preparacao:"Primeiras entrevistas",entrevistas:"Reunião para validar o mapa",validacao:"Aceite do mapa pelo negócio",validado:"Início da próxima fase",handoff:"Mapeamento concluído"};
 var MIN_PAUTA={contexto:[20,10],macro:[15,8],persona:[10,5],atividade:[10,5],sistema:[4,2],regra:[5,3]};
 function tru(v){return Array.isArray(v)?v.length>0:(v&&typeof v==="object"?Object.keys(v).length>0:!!v)}
 function isObj(v){return !!v&&typeof v==="object"&&!Array.isArray(v)}
@@ -981,8 +982,9 @@ function secOnde(){
  var prog=et.length>1?Math.round(idx/(et.length-1)*100):0,atual=et[idx]||{};
  var m=PEND.marco||{};
  var h='<div class="card" style="padding:6px 10px"><div class="stepper" style="grid-template-columns:repeat('+et.length+',minmax(0,1fr));--prog:'+prog+'%">'+et.map(function(e,i){return '<div class="stg '+e.estado+'"><div class="ic">'+(e.estado==="feito"?"✓":i+1)+'</div><h4>'+esc(e.titulo)+'</h4><p>'+(e.estado==="feito"?"Concluída":e.estado==="atual"?"Em andamento":"A seguir")+'</p></div>'}).join("")+'</div></div>'+
-  '<div class="marco"><div><h4>Próximo marco: '+esc(m.titulo||"")+'</h4><p>'+esc([m.data?fmtDate(m.data):"",m.quem_decide?"Quem decide: "+m.quem_decide:""].filter(Boolean).join(" · "))+'</p><p id="fMarcoTxt" style="margin-top:4px"></p></div><div><div class="barra"><i id="fBarra" style="width:0"></i></div><p style="margin-top:8px"><a href="#faltaQuem">O que falta e com quem →</a> · <a href="#faltaPauta">Pauta sugerida →</a></p></div></div>';
- return {id:"onde",menu:"Onde estamos",html:sec("onde","Onde estamos",(atual.titulo||"")+" em andamento","Da preparação ao AS IS validado: o próximo marco e o quanto já foi feito.",h)};
+  '<div class="marco"><div><h4>Próximo marco: '+esc(m.titulo||"")+'</h4><p>'+esc([m.data?fmtDate(m.data):"",m.quem_decide?"Quem decide: "+m.quem_decide:""].filter(Boolean).join(" · "))+'</p><p id="fMarcoTxt" style="margin-top:4px"></p></div><div><div class="barra"><i id="fBarra" style="width:0"></i></div><p style="margin-top:8px"><a href="#faltaQuem">O que falta e com quem →</a> · <a href="#faltaPauta">Pauta sugerida →</a>'+(PEND.prontidao&&D.fluxos.length?' · <a href="#pront">Pronto para o aceite? '+PEND.prontidao.atendidos+' de '+PEND.prontidao.total+' →</a>':'')+'</p></div></div>';
+ var od=D.contexto.objetivo_destaque;if(od&&od.texto)h+='<div class="callout" style="margin-top:14px"><h4>Por que estamos fazendo este mapeamento</h4>'+rt(od.texto)+'</div>';
+ return {id:"onde",menu:"Onde estamos",html:sec("onde","Andamento do mapeamento",(atual.titulo||"")+" em andamento","Em que ponto está este trabalho e qual é o próximo passo.",h)};
 }
 function secPront(){
  if(!PEND||!PEND.prontidao||!D.fluxos.length)return null;
@@ -992,7 +994,7 @@ function secPront(){
   '<ul class="pront">'+p.criterios.map(function(c){var f=c.faltam;return '<li class="'+(c.ok?"ok":"")+'"><span class="ck" aria-label="'+(c.ok?"atendido":"em aberto")+'">'+(c.ok?"✓":"○")+'</span><div><b>'+esc(c.titulo)+'</b>'+(c.nota?' <span class="muted" style="font-size:13px">· '+esc(c.nota)+'</span>':'')+(f.length?(f.length<3?'<ul>'+f.map(li).join("")+'</ul>':'<details><summary>'+f.length+' itens em aberto</summary><ul>'+f.map(li).join("")+'</ul></details>'):'')+'</div></li>'}).join("")+'</ul>'+
   (tds.length>1||(tds.length&&!a)?'<p class="muted" style="margin:8px 0 0;font-size:13px">Aceites registrados: '+tds.map(function(x){return esc(x.quem)+' (v'+esc(x.versao)+', '+esc(fmtDate(x.data))+(x.mudou?'; o processo mudou depois':'')+')'}).join(" · ")+'</p>':'')+
   '<p class="muted" style="margin:8px 0 0;font-size:13px">Calculado sobre o mapa gravado: o que for validado nesta tela conta depois de incorporado pelo agente. ◆ atividade crítica · ◇ sugerida, o negócio confirma.</p></div>';
- return {id:"pront",menu:"Prontidão",html:sec("pront","Critério de saída","Pronto para o aceite?","O que precisa estar no mapa antes de a próxima etapa começar.",h)}}
+ return {id:"pront",menu:"Prontidão",html:sec("pront","Critério de saída","Pronto para o aceite?","O que precisa estar no mapa antes de a próxima etapa começar.",RESUMO+h)}}
 function secFalta(){
  if(!PEND)return null;
  var h='<div id="faltaQuem" style="scroll-margin-top:110px"><div class="sec-head" style="margin-bottom:10px"><div><p>Uma linha por pessoa: clique para ver os itens incompletos e as perguntas, ou abra a pessoa para validar.</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sub-tg" type="button" data-sub="falta" aria-expanded="true" aria-controls="subFalta">Recolher ▴</button></div></div></div>'+
@@ -1076,7 +1078,7 @@ function copyText(t,msg){function fb(){var ta=document.createElement("textarea")
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(function(){toast(msg||"Pauta copiada — cole no convite da reunião",3000)},fb);else fb()}
 
 /* ---------- Estados vazios ---------- */
-var VAZIOS={contexto:["Contexto","Contexto & objetivos","Situação atual",["Como o processo funciona hoje, do gatilho ao resultado?","Qual problema ou oportunidade motivou o discovery?","Quais objetivos e métricas definem sucesso?"]],
+var VAZIOS={contexto:["Contexto","Contexto","O processo em poucas palavras",["O que é este processo e para que serve, para quem nunca ouviu falar dele?","O que não vai bem hoje, e o que isso causa?","O que o negócio espera dele quando tudo funciona?"]],
  e2e:["Visão E2E","Visão macro","Principais etapas do processo",["Quais são as 4 a 8 grandes etapas, do início ao fim?","O que volta do fim para o começo (revisões, indicadores)?"]],
  fluxos:["Fluxos","Fluxos detalhados","Atividades por responsável",["Para cada etapa: quem faz, em que sistema, com que frequência?","Qual o passo a passo (tarefas) e o que sai de cada atividade?"]],
  pessoas:["Pessoas","Quem participa","Pessoas",["Quem executa, decide ou é impactado pelo processo?","Pelo que cada um é cobrado, qual a rotina e o que mais atrapalha?"]],
@@ -1087,20 +1089,51 @@ function secVazio(id){var v=VAZIOS[id];return {id:id,menu:v[0],html:sec(id,v[1],
 
 function secContexto(){
  var c=D.contexto,L="",Rt="",h="";
- if(c.descricao)L+='<h4 class="ct">Como funciona hoje</h4><p>'+rt(c.descricao)+'</p>';
- if(c.problema)L+='<h4 class="ct">Problema / oportunidade</h4><p>'+rt(c.problema)+'</p>';
+ if(c.descricao)L+='<h4 class="ct">O que é este processo</h4><p>'+rt(c.descricao)+'</p>';
+ if(c.problema)L+='<h4 class="ct">Qual é o problema</h4><p>'+rt(c.problema)+'</p>';
  if(c.por_que_agora)L+='<h4 class="ct">Por que agora</h4><p>'+rt(c.por_que_agora)+'</p>';
- if(arr(c.objetivos).length)Rt+='<h4 class="ct">Objetivos de negócio</h4><ol style="margin:0 0 12px;padding-left:20px">'+arr(c.objetivos).map(function(o){return '<li>'+rt(o)+'</li>'}).join("")+'</ol>';
- if(arr(c.metricas).length)Rt+='<h4 class="ct">Métricas de sucesso</h4><div class="tblwrap"><table class="tbl"><tr><th>Indicador</th><th>Hoje</th><th>Meta</th><th>Fonte</th></tr>'+arr(c.metricas).map(function(m){return '<tr><td><b>'+esc(m.indicador)+'</b></td><td>'+esc(m.atual||"—")+'</td><td>'+esc(m.meta||"—")+'</td><td class="muted">'+esc(m.fonte||"")+'</td></tr>'}).join("")+'</table></div>';
+ if(arr(c.objetivos).length)Rt+='<h4 class="ct">O que o negócio espera deste processo</h4><ol style="margin:0 0 12px;padding-left:20px">'+arr(c.objetivos).map(function(o){return '<li>'+rt(o)+'</li>'}).join("")+'</ol>';
+ if(arr(c.metricas).length)Rt+='<h4 class="ct">Como saberemos que melhorou</h4><div class="tblwrap"><table class="tbl"><tr><th>Indicador</th><th>Hoje</th><th>Meta</th></tr>'+arr(c.metricas).map(function(m){return '<tr><td><b>'+esc(m.indicador)+'</b></td><td>'+esc(m.atual||"—")+'</td><td>'+esc(m.meta||"—")+'</td></tr>'}).join("")+'</table></div>';
  if(L||Rt)h+='<div class="'+(L&&Rt?"grid2":"")+'">'+(L?'<div class="card">'+L+'</div>':'')+(Rt?'<div class="card">'+Rt+'</div>':'')+'</div>';
- if(c.objetivo_destaque&&c.objetivo_destaque.texto)h+='<div class="callout" style="margin-top:14px"><h4>'+esc(c.objetivo_destaque.titulo||"Objetivo do discovery")+'</h4>'+rt(c.objetivo_destaque.texto||"")+'</div>';
- var boxes=[["escopo_dentro","Dentro do escopo","var(--green)"],["escopo_fora","Fora do escopo","var(--red)"],["premissas","Premissas","var(--blue)"],["restricoes","Restrições","var(--orange)"]].filter(function(b){return arr(c[b[0]]).length});
- if(boxes.length)h+='<div class="gridA" style="margin-top:14px">'+boxes.map(function(b){return '<div class="card" style="border-top:4px solid '+b[2]+'"><h4 class="ct">'+b[1]+'</h4>'+ul(c[b[0]])+'</div>'}).join("")+'</div>';
- if(arr(c.sabemos).length||arr(c.lacunas).length)h+='<div class="grid2" style="margin-top:14px"><div class="card opp"><b style="color:var(--green)">O que já sabemos</b>'+ul(c.sabemos)+'</div><div class="card pain"><b style="color:var(--red)">Lacunas a responder</b>'+ul(c.lacunas)+'</div></div>';
- if(D.sessoes.length)h+='<div class="card" style="margin-top:14px"><h4 class="ct">Sessões de mapeamento realizadas</h4><div class="sess">'+D.sessoes.map(function(s){return '<div class="sess-i"><div class="dt">'+esc(fmtDate(s.data))+(s.tipo?'<small>'+esc(s.tipo)+'</small>':'')+'</div><div><b>'+esc(s.titulo)+'</b>'+(arr(s.participantes).length?'<p class="muted">'+esc(arr(s.participantes).join(", "))+'</p>':'')+(s.resumo?'<p>'+rt(s.resumo)+'</p>':'')+'</div></div>'}).join("")+'</div></div>';
+ var boxes=[["escopo_dentro","O que este trabalho cobre","var(--green)"],["escopo_fora","O que fica de fora","var(--red)"]].filter(function(b){return arr(c[b[0]]).length});
+ if(boxes.length)h+='<div class="'+(boxes.length>1?"grid2":"")+'" style="margin-top:14px">'+boxes.map(function(b){return '<div class="card" style="border-top:4px solid '+b[2]+'"><h4 class="ct">'+b[1]+'</h4>'+ul(c[b[0]])+'</div>'}).join("")+'</div>';
  if(!h)return null;
- return {id:"contexto",menu:"Contexto",html:sec("contexto","Contexto & objetivos",(M.area?"Área: "+M.area+" · ":"")+"Situação atual","Por que estamos mapeando este processo, o que queremos alcançar e o que está dentro e fora do escopo.",h)};
+ return {id:"contexto",menu:"Contexto",html:sec("contexto","Contexto","O processo em poucas palavras",M.area?"Área responsável: "+M.area:"",h)};
 }
+
+/* O que interessa a quem conduz o mapeamento fica fora da Visão geral */
+function secBase(){
+ var c=D.contexto,h="";
+ var boxes=[["premissas","Premissas","var(--blue)"],["restricoes","Restrições","var(--orange)"]].filter(function(b){return arr(c[b[0]]).length});
+ if(arr(c.sabemos).length||arr(c.lacunas).length)h+='<div class="grid2"><div class="card opp"><b style="color:var(--green)">O que já sabemos</b>'+ul(c.sabemos)+'</div><div class="card pain"><b style="color:var(--red)">Lacunas a responder</b>'+ul(c.lacunas)+'</div></div>';
+ if(boxes.length)h+='<div class="grid2"'+(h?' style="margin-top:14px"':'')+'>'+boxes.map(function(b){return '<div class="card" style="border-top:4px solid '+b[2]+'"><h4 class="ct">'+b[1]+'</h4>'+ul(c[b[0]])+'</div>'}).join("")+'</div>';
+ return h?{id:"base",menu:"O que já sabemos",html:sec("base","Base do mapeamento","O que já sabemos e o que falta responder","",h)}:null}
+function secSessoes(){
+ if(!D.sessoes.length)return null;
+ var h="";
+ h+='<div class="card"><div class="sess">'+D.sessoes.map(function(s){return '<div class="sess-i"><div class="dt">'+esc(fmtDate(s.data))+(s.tipo?'<small>'+esc(s.tipo)+'</small>':'')+'</div><div><b>'+esc(s.titulo)+'</b>'+(arr(s.participantes).length?'<p class="muted">'+esc(arr(s.participantes).join(", "))+'</p>':'')+(s.resumo?'<p>'+rt(s.resumo)+'</p>':'')+'</div></div>'}).join("")+'</div></div>';
+ return {id:"sessoes",menu:"Sessões",html:sec("sessoes","Histórico","Sessões de mapeamento","",h)}}
+/* Números do topo: iguais a cabe_no_topo e destaques do script */
+var TOPO_VALOR=16,TOPO_ROTULO=60,TEXTO_VISAO=380,SIGLAS_COMUNS=["OK","BR","SP","RJ","EUA","PDF","CPF","CNPJ","TV"];
+function cabeNoTopo(k){var v=String(k.valor||"").trim(),r=String(k.rotulo||"").trim();return k.destaque!==false&&/[0-9]/.test(v)&&v.length<=TOPO_VALOR&&r.length<=TOPO_ROTULO}
+function destaques(d){var ks=arr(d.kpis).filter(function(k){return isObj(k)&&cabeNoTopo(k)});return ks.filter(function(k){return k.destaque===true}).concat(ks.filter(function(k){return k.destaque!==true})).slice(0,4)}
+function secNumeros(){
+ var ms=arr(D.contexto.metricas).filter(isObj);if(!D.kpis.length&&!ms.length)return null;
+ return {id:"numeros",menu:"Números",html:sec("numeros","Números do processo","De onde vêm os números","Todos os números registrados, com a fonte e as ressalvas. Os do topo da Visão geral saem daqui.",'<div class="card"><div class="tblwrap"><table class="tbl"><tr><th>Número</th><th>O que é</th><th>Detalhe</th><th>Fonte</th></tr>'+D.kpis.map(function(k){return '<tr><td><b>'+esc(k.valor)+'</b></td><td>'+esc(k.rotulo)+'</td><td>'+rt(k.detalhe||"")+'</td><td class="muted">'+esc(k.fonte||"a confirmar")+'</td></tr>'}).join("")+ms.map(function(m){return '<tr><td><b>'+esc(m.atual||"—")+'</b></td><td>'+esc(m.indicador)+'</td><td>'+(m.meta?"Meta: "+esc(m.meta):"")+'</td><td class="muted">'+esc(m.fonte||"a confirmar")+'</td></tr>'}).join("")+'</table></div></div>')}}
+function siglas(ts){var out=[];ts.forEach(function(t){t=String(t||"");t.split(/[^A-Za-zÀ-ÿ0-9]+/).forEach(function(x){if(/^[A-Z][A-Z0-9]{1,5}$/.test(x)&&SIGLAS_COMUNS.indexOf(x)<0&&t.indexOf("("+x+")")<0&&out.indexOf(x)<0)out.push(x)})});return out}
+function avisosVisao(d){
+ var m=d.meta||{},c=isObj(d.contexto)?d.contexto:{},out=[],tx=function(x){return isObj(x)?String(x.texto||""):String(x)};
+ var fora=arr(d.kpis).filter(function(k){return isObj(k)&&k.destaque!==false&&!cabeNoTopo(k)});
+ if(fora.length)out.push("Visão geral: "+fora.length+" número(s) fora do topo ("+fora.slice(0,4).map(function(k){return short(k.rotulo,40)}).join("; ")+"). Em \"valor\" vai só o número (até "+TOPO_VALOR+" caracteres), em \"rotulo\" o que ele é, em palavras comuns; fonte e ressalvas vão em \"fonte\" e \"detalhe\".");
+ var ts=[m.manchete,m.resumo,c.descricao,c.problema,c.por_que_agora].concat(arr(c.objetivos));
+ destaques(d).forEach(function(k){ts.push(k.valor,k.rotulo)});arr(d.macro).forEach(function(y){ts.push(y.titulo,y.descricao)});
+ var sg=siglas(ts);if(sg.length)out.push("Visão geral: siglas que quem é de fora não conhece ("+sg.slice(0,8).join(", ")+"). Troque por palavras comuns; a sigla fica no glossário.");
+ var ob=arr(c.objetivos).filter(function(x){return /^(mapear|entender|levantar|documentar|quantificar|validar|identificar|diagnosticar) |as is|to be|discovery|mapeamento/.test(norm(tx(x)))});
+ if(ob.length)out.push("Visão geral: \""+short(tx(ob[0]),60)+"\" parece objetivo do mapeamento. Em \"objetivos\" vai o que o processo precisa entregar ao negócio.");
+ var lg=[["descricao","descrição"],["problema","problema"],["por_que_agora","por que agora"]].filter(function(k){return String(c[k[0]]||"").length>TEXTO_VISAO}).map(function(k){return k[1]});
+ if(lg.length)out.push("Visão geral: texto longo ("+lg.join(", ")+"). Até "+TEXTO_VISAO+" caracteres; o detalhe vai para as atividades.");
+ if(c.descricao&&!m.resumo)out.push("Visão geral: falta \"meta.resumo\", uma ou duas frases que expliquem o tema a quem nunca ouviu falar dele.");
+ return out}
 
 function secValid(){
  var v=D.validacao;if(!v||(!arr(v.cards).length&&!arr(v.revisar).length))return null;
@@ -1112,7 +1145,7 @@ function secValid(){
  return {id:"valid",menu:"O que mudou",html:sec("valid",v.kick||"Validação AS IS",v.titulo||"O que mudou após a validação",v.descricao||"",h,legend())};
 }
 
-var MAC=[];
+var MAC=[],RESUMO="";
 function secE2E(){
  MAC=D.macro.length?D.macro:D.fluxos.map(function(f){return {id:"m_"+f.id,titulo:f.nome.replace(/^\s*\d+\s*[·.\-–]\s*/,""),descricao:short(f.intro,90),cor:f.cor,fluxo:f.id}});
  if(!MAC.length)return null;
@@ -1126,10 +1159,10 @@ function secE2E(){
  var qt=0,qa=0;D.perguntas.forEach(function(g){arr(g.itens).forEach(function(it){qt++;if(it&&it.resposta)qa++})});
  var stats=[[D.fluxos.length,"fluxos"],[all.length,"atividades"],[tk,"tarefas"],[D.personas.length,"personas"],[D.sistemas.length,"dados & ferramentas"],[D.regras.length,"regras de negócio"],[PAINS.length,"dores mapeadas"],[qt-qa,"perguntas em aberto"]];
  var tot=all.length||1;
- h+='<div class="card" style="margin-top:16px"><h3 class="h3">Resumo do mapeamento</h3><div class="stats">'+stats.map(function(s){return '<div class="stat"><b>'+s[0]+'</b><small>'+s[1]+'</small></div>'}).join("")+'</div>'+
+ RESUMO='<div class="card" style="margin-bottom:14px"><h3 class="h3">Resumo do mapeamento</h3><div class="stats">'+stats.map(function(s){return '<div class="stat"><b>'+s[0]+'</b><small>'+s[1]+'</small></div>'}).join("")+'</div>'+
   '<div class="stbar">'+Object.keys(cnt).map(function(k){return cnt[k]?'<div title="'+ST[k].l+': '+cnt[k]+'" style="width:'+(cnt[k]/tot*100)+'%;background:'+ST[k].col+'"></div>':''}).join("")+'</div>'+
   '<div class="legend" style="margin-top:8px">'+Object.keys(cnt).filter(function(k){return cnt[k]}).map(function(k){return '<span class="pill '+ST[k].c+'">'+ST[k].i+' '+cnt[k]+' '+ST[k].l.toLowerCase()+'</span>'}).join("")+'</div></div>';
- return {id:"e2e",menu:"Visão E2E",html:sec("e2e","Visão macro","Principais etapas do processo, ponta a ponta","Clique em uma etapa para abrir o fluxo detalhado correspondente.",h)};
+ return {id:"e2e",menu:"Visão E2E",html:sec("e2e","Do começo ao fim","As grandes etapas do processo","Clique em uma etapa para abrir o fluxo detalhado correspondente.",h)};
 }
 
 function secFluxos(){
@@ -1300,15 +1333,15 @@ function secFontes(){
 }
 
 /* ================= ASSEMBLE (abas no padrão Teams / Fluent) ================= */
-[secOnde(),secPront(),secContexto()||secVazio("contexto"),secValid(),secE2E()||secVazio("e2e"),secFluxos()||secVazio("fluxos"),secPessoas()||secVazio("pessoas"),secFalta(),secDados()||secVazio("dados"),secRegras()||secVazio("regras"),secRotinas(),secDores()||secVazio("dores"),secSolucao()].concat(secExtras()).concat([secPerguntas(),secGloss(),secFontes()]).forEach(function(s){if(s)SECS.push(s)});
+[secContexto()||secVazio("contexto"),secE2E()||secVazio("e2e"),secOnde(),secPront(),secBase(),secValid(),secNumeros(),secSessoes(),secFluxos()||secVazio("fluxos"),secPessoas()||secVazio("pessoas"),secFalta(),secDados()||secVazio("dados"),secRegras()||secVazio("regras"),secRotinas(),secDores()||secVazio("dores"),secSolucao()].concat(secExtras()).concat([secPerguntas(),secGloss(),secFontes()]).forEach(function(s){if(s)SECS.push(s)});
 var TABS=[
- {id:"visao",nome:"Visão geral",secs:["onde","pront","contexto","valid","e2e"],hero:1},
+ {id:"visao",nome:"Visão geral",secs:["contexto","e2e","onde"],hero:1},
  {id:"processo",nome:"Processo",desc:"Fluxos detalhados em raias, rotinas e aprofundamentos.",secs:["fluxos","rotinas","*"]},
  {id:"pessoas",nome:"Pessoas",secs:["pessoas"]},
- {id:"pendencias",nome:"Pendências",desc:"O que falta, com quem, a pauta das próximas entrevistas e o roteiro de perguntas.",secs:["falta","sessao"],badge:1},
- {id:"dados",nome:"Dados & regras",desc:"Fontes de dados, ferramentas, regras de negócio e indicadores.",secs:["dados","regras"]},
+ {id:"pendencias",nome:"Pendências",desc:"O que falta, com quem, a pauta das próximas entrevistas, o roteiro de perguntas e os critérios para o aceite.",secs:["falta","sessao","valid","base","pront"],badge:1},
+ {id:"dados",nome:"Dados & regras",desc:"Fontes de dados, ferramentas, regras de negócio, indicadores e números do processo.",secs:["dados","regras","numeros"]},
  {id:"dores",nome:"Dores",desc:"Dores consolidadas, oportunidades e onde a solução entra.",secs:["dores","solucao"]},
- {id:"ref",nome:"Referência",desc:"Glossário e fontes consultadas.",secs:["glossario","fontes"]}
+ {id:"ref",nome:"Referência",desc:"Glossário, sessões realizadas e fontes consultadas.",secs:["glossario","sessoes","fontes"]}
 ];
 (function(){
  var byId={},known={};SECS.forEach(function(s){byId[s.id]=s});TABS.forEach(function(t){t.secs.forEach(function(x){known[x]=1})});
@@ -1952,6 +1985,7 @@ function validarLeve(d,R){
  arr(d.pessoas).forEach(function(p){if(p.persona&&!per[p.persona])R.avisos.push("Pessoa "+p.id+" aponta para a persona '"+p.persona+"', que não existe.")});
  arr(d.macro).forEach(function(m){if(m.fluxo&&!acharFluxo(d,m.fluxo))R.avisos.push("Macroetapa "+m.id+" aponta para o fluxo '"+m.fluxo+"', que não existe.")});
  if((d.meta.etapa==="validado"||d.meta.etapa==="handoff")&&!aceiteVigente(d))R.avisos.push("A etapa \""+d.meta.etapa+"\" só vale com o aceite do negócio: até lá, o mapa segue em validação.");
+ R.avisos=R.avisos.concat(avisosVisao(d));
 }
 function limparJson(t){var o="",i=0,n=t.length,str=false;
  while(i<n){var ch=t[i];

@@ -16,8 +16,9 @@ Para ver antes de instalar: baixe o [`exemplo.html`](exemplo.html) (clique nele 
    - o que falta, e com quem.
 4. **Planeja as próximas conversas:** quem ouvir, em que ordem, por quanto tempo e com quais perguntas.
 5. **Junta a validação do time.** Cada pessoa marca ✓, ✎, ✕ ou ? no próprio mapa. Quando duas discordam, ele mostra os dois lados e o time decide.
-6. **Diz se o mapa está pronto.** São 11 critérios, centrados nas atividades críticas: confirmadas pelo negócio, validadas por quem executa, com tempo de execução, espera e volume. O agente mostra o que falta; o aceite é de uma pessoa, com nome e data.
-7. **Não inventa.** O que ninguém disse vira pergunta. Só fica "validado" o que quem executa confirmou.
+6. **Apresenta o tema a quem é de fora.** A Visão geral abre com até 4 números e o contexto em palavras comuns, sem sigla nem jargão. Se algo escapar, o agente propõe a reescrita.
+7. **Diz se o mapa está pronto.** São 11 critérios, centrados nas atividades críticas: confirmadas pelo negócio, validadas por quem executa, com tempo de execução, espera e volume. O agente mostra o que falta; o aceite é de uma pessoa, com nome e data.
+8. **Não inventa.** O que ninguém disse vira pergunta. Só fica "validado" o que quem executa confirmou.
 
 Ele não desenha a solução, não envia mensagens e não avalia pessoas.
 
@@ -101,7 +102,8 @@ O mapa leva nomes, cargos e o que cada pessoa validou, e circula como um arquivo
 
 | Versão | Situação |
 |---|---|
-| 1.1.0 | Proposta. Critério de saída, atividades críticas, medidas e aceite. O código passa na conferência automática ([`testes/conferir_codigo.py`](testes/conferir_codigo.py)); a bateria de perguntas de controle em conversa ainda não rodou |
+| 1.2.0 | Proposta. Visão geral para quem é de fora: poucos números, contexto e objetivos em linguagem comum. A versão 1.1.0 gerou mapas de verdade no Copilot; a bateria de perguntas de controle ainda não rodou por inteiro |
+| 1.1.0 | Critério de saída, atividades críticas, medidas e aceite. O código passa na conferência automática ([`testes/conferir_codigo.py`](testes/conferir_codigo.py)); a bateria de perguntas de controle em conversa ainda não rodou |
 | 1.0.0 | Primeira versão pública |
 
 ## Arquivos desta pasta

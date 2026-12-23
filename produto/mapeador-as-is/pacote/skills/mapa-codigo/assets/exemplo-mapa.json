@@ -8,56 +8,65 @@
     "area": "Customer Service & Finanças",
     "responsavel": "PM do discovery",
     "manchete": "Da **solicitação do cliente** ao **crédito** na conta",
-    "resumo": "Exemplo fictício para referência do formato. Versão 2 — ajustada após a validação com Atendimento, Logística e Crédito. Clique em qualquer atividade para ver detalhes, regras, dores e perguntas, ou alterne para a **Visão de tarefas**.",
+    "resumo": "**Exemplo fictício.** Quando um cliente devolve um produto, ele recebe o valor de volta como crédito para a próxima compra. Este mapa mostra como isso acontece hoje, quem participa e onde o tempo se perde.",
     "rodape": "Devoluções Quaresmeira · Mapeamento E2E v2 · EXEMPLO FICTÍCIO para referência do formato",
     "proximo_marco": {
-      "titulo": "Validação final do AS IS com o Comitê de Devoluções",
+      "titulo": "Validação final do mapa com o Comitê de Devoluções",
       "data": "2026-12-10",
       "quem_decide": "Gerente de Customer Service"
     }
   },
   "kpis": [
     {
+      "rotulo": "devoluções recebidas por mês",
       "valor": "1.420",
-      "rotulo": "devoluções por mês (média 2026)"
+      "fonte": "Painel de Devoluções",
+      "detalhe": "Média de 2026"
     },
     {
-      "valor": "1,7%",
-      "rotulo": "taxa de devolução sobre o faturamento"
-    },
-    {
+      "rotulo": "até o cliente receber o valor de volta",
       "valor": "24 dias",
-      "rotulo": "lead time médio solicitação → crédito"
+      "fonte": "Painel de Devoluções",
+      "detalhe": "Média, do pedido de devolução ao crédito na conta"
     },
     {
-      "valor": "14%",
-      "rotulo": "devoluções com divergência físico × NF"
+      "rotulo": "das devoluções não batem com o que o cliente informou",
+      "valor": "1 em 7",
+      "fonte": "Planilha de controle",
+      "detalhe": "14%: a quantidade ou o produto que chega é diferente da nota fiscal do cliente"
     },
     {
-      "valor": "≤ 10 dias",
-      "rotulo": "meta de lead time para 2027"
+      "rotulo": "do valor vendido volta como devolução",
+      "valor": "1,7%",
+      "fonte": "Painel de Devoluções",
+      "detalhe": "Sobre o faturamento de 2026"
+    },
+    {
+      "rotulo": "prazo desejado para 2027",
+      "valor": "até 10 dias",
+      "destaque": false,
+      "fonte": "Comitê de Devoluções"
     }
   ],
   "contexto": {
-    "descricao": "Na Rede Quaresmeira (fictícia), clientes solicitam devoluções por e-mail, telefone ou pelo vendedor. O **Atendimento** registra o caso, o **KAM** aprova, a **Logística Reversa** agenda a coleta e confere o físico no CD, o **Fiscal** valida a NF do cliente e o **Crédito** gera a nota de crédito. Cada área controla sua parte em ferramentas diferentes e não há visão única do status.",
-    "problema": "O cliente espera em média 24 dias pelo crédito e liga várias vezes para saber o status. Divergências entre físico e NF geram retrabalho entre Logística, Fiscal e Crédito.",
+    "descricao": "Às vezes um produto chega avariado, vencido ou diferente do pedido, e o cliente o devolve. A empresa registra o caso, decide se aceita, busca o produto, confere o que voltou e devolve o valor como crédito. Cinco equipes participam, e cada uma controla só a sua parte.",
+    "problema": "O cliente espera em média **24 dias** pelo valor e liga várias vezes para saber em que pé está, porque ninguém enxerga o caminho inteiro. Quando o que volta é diferente do que foi informado, parte do trabalho é refeita.",
     "por_que_agora": "A devolução foi o tema mais citado na última pesquisa com clientes, e o time quer resolver isso antes da próxima alta temporada.",
     "objetivos": [
-      "Reduzir o lead time solicitação → crédito de 24 para até 10 dias",
-      "Dar visibilidade de status ponta a ponta para cliente, KAM e Atendimento",
-      "Garantir que nenhum crédito seja gerado sem conferência física aprovada"
+      "Devolver o valor certo ao cliente em até 10 dias, em vez de 24",
+      "Só devolver dinheiro por produto que voltou e foi conferido",
+      "Permitir que o cliente saiba, a qualquer momento, em que etapa está a devolução"
     ],
     "objetivo_destaque": {
-      "titulo": "Objetivo do discovery",
-      "texto": "Entender o AS IS da devolução ponta a ponta, quem faz o quê, com quais dados e regras, e onde estão as maiores dores — para priorizar a primeira onda de melhorias."
+      "texto": "Entender como a devolução acontece hoje e onde estão as maiores dores, para escolher por onde começar as melhorias."
     },
     "escopo_dentro": [
-      "Devoluções comerciais de produto acabado (avaria, erro de pedido, vencimento)",
-      "Clientes diretos (varejo e atacado)"
+      "Produtos devolvidos por avaria, erro de pedido ou vencimento",
+      "Clientes que compram direto da empresa"
     ],
     "escopo_fora": [
-      "Recolhimento (recall) de qualidade",
-      "Devoluções de distribuidores com contrato próprio"
+      "Recolhimento de produtos por problema de qualidade",
+      "Distribuidores com contrato próprio"
     ],
     "premissas": [
       "ERP continua como sistema de registro fiscal e financeiro"
@@ -67,19 +76,19 @@
     ],
     "metricas": [
       {
-        "indicador": "Lead time solicitação → crédito",
+        "indicador": "Dias até o cliente receber o valor",
         "atual": "24 dias",
         "meta": "≤ 10 dias",
         "fonte": "Painel de Devoluções"
       },
       {
-        "indicador": "% devoluções com divergência",
+        "indicador": "Devoluções diferentes do que foi informado",
         "atual": "14%",
         "meta": "< 8%",
         "fonte": "Planilha de controle"
       },
       {
-        "indicador": "Ligações de status por devolução",
+        "indicador": "Ligações do cliente por devolução",
         "atual": "1,9",
         "meta": "< 0,5",
         "fonte": "CRM"
@@ -232,7 +241,7 @@
     {
       "id": "m1",
       "titulo": "Solicitação",
-      "descricao": "Canais, registro e documentação",
+      "descricao": "O cliente avisa que quer devolver, e o caso é registrado",
       "icone": "📨",
       "cor": "#00A6A6",
       "fluxo": "sol"
@@ -240,23 +249,23 @@
     {
       "id": "m2",
       "titulo": "Aprovação",
-      "descricao": "Análise do motivo e alçadas",
+      "descricao": "A empresa decide se aceita a devolução",
       "icone": "✅",
       "cor": "#3B7DD8",
       "fluxo": "sol"
     },
     {
       "id": "m3",
-      "titulo": "Coleta & recebimento",
-      "descricao": "Transporte e conferência física",
+      "titulo": "Coleta e conferência",
+      "descricao": "O produto volta e é comparado com o que foi informado",
       "icone": "🚚",
       "cor": "#7A5AF8",
       "fluxo": "rec"
     },
     {
       "id": "m4",
-      "titulo": "Fiscal",
-      "descricao": "Validação e escrituração da NF",
+      "titulo": "Registro fiscal",
+      "descricao": "A nota fiscal da devolução é conferida e registrada",
       "icone": "🧾",
       "cor": "#F4A641",
       "fluxo": "fin"
@@ -264,13 +273,13 @@
     {
       "id": "m5",
       "titulo": "Crédito ao cliente",
-      "descricao": "Nota de crédito e compensação",
+      "descricao": "O valor é devolvido como crédito para a próxima compra",
       "icone": "💳",
       "cor": "#2FA36B",
       "fluxo": "fin"
     }
   ],
-  "realimentacao": "Indicadores mensais de devolução (motivo, cliente, SKU) voltam para Vendas e Qualidade para atacar a causa raiz.",
+  "realimentacao": "Todo mês, os motivos das devoluções voltam para as equipes de Vendas e Qualidade, para evitar que se repitam.",
   "personas": [
     {
       "id": "sac",

@@ -2,10 +2,10 @@
 import math
 
 ETAPAS = [("preparacao", "Preparação"), ("entrevistas", "Entrevistas"), ("validacao", "Validação com o negócio"),
-          ("validado", "AS IS validado"), ("handoff", "Handoff TO BE / PRD")]
-MARCO_PADRAO = {"preparacao": "Kickoff e primeiras entrevistas", "entrevistas": "Sessão de validação do AS IS",
-                "validacao": "AS IS validado com o negócio", "validado": "Handoff para TO BE / PRD",
-                "handoff": "Discovery concluído"}
+          ("validado", "Mapa aceito"), ("handoff", "Início da próxima fase")]
+MARCO_PADRAO = {"preparacao": "Primeiras entrevistas", "entrevistas": "Reunião para validar o mapa",
+                "validacao": "Aceite do mapa pelo negócio", "validado": "Início da próxima fase",
+                "handoff": "Mapeamento concluído"}
 MIN_PAUTA = {"contexto": (20, 10), "macro": (15, 8), "persona": (10, 5), "atividade": (10, 5), "sistema": (4, 2),
              "regra": (5, 3)}
 

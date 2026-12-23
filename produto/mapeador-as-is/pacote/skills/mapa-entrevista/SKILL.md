@@ -26,8 +26,9 @@ Banco de perguntas, não questionário: escolha de 3 a 5 por rodada, de um tema 
 **0 · Preparação, com o PM.** Projeto e área dona. O que motivou o discovery agora. Que decisão o mapa apoia. Quem ouvir (nome, cargo, papel; quem é o sponsor). Próximo marco, data e quem decide. Que documentos existem.
 *Pronto:* `meta`, pessoas e marco registrados.
 
-**1 · Contexto e objetivos.** Como funciona hoje, do gatilho ao resultado? Qual o problema, e o que acontece se nada mudar? Que objetivos, e como saberemos que deu certo? Que números descrevem o processo, e de que fonte? O que está dentro e fora? Premissas e restrições?
-*Pronto:* descrição, problema, um objetivo mensurável e escopo.
+**1 · Contexto e objetivos.** Como você explicaria este processo a um amigo que nunca trabalhou aqui? O que ele precisa entregar ao negócio quando funciona bem, e o que acontece quando erra para mais e para menos? Qual o problema, e quem sente? Como saberemos que melhorou? Que 3 ou 4 números dão o tamanho do tema, e de que fonte? O que está dentro e fora? Premissas e restrições?
+Escreva pela seção 9 da `mapa-formato`: o leitor é alguém de fora. Se o usuário responder com o objetivo do projeto ("mapear", "entender o AS IS"), registre-o em `objetivo_destaque` e pergunte o do processo.
+*Pronto:* descrição, problema, um objetivo do negócio e escopo, sem sigla nem jargão.
 
 **2 · Visão macro.** Que evento dispara e qual é o resultado final? Quais as 4 a 8 grandes etapas? Alguma corre em paralelo? O que volta do fim para o começo? Quais merecem um fluxo detalhado agora?
 *Pronto:* macroetapas aprovadas, cada uma ligada a um fluxo.
