@@ -12,7 +12,8 @@ Conduz uma pessoa de produto e o time de negócio no mapeamento do processo atua
 2. **Nada some em silêncio.** Um bloco que apagaria itens de uma lista é recusado, salvo troca declarada. Atividade retirada fica registrada, com o motivo.
 3. **Quem executa confirma; o time decide.** "Validado" só com a confirmação de quem faz. Votos diferentes ficam "a verificar".
 4. **Nada inventado.** O que não foi dito vira pergunta, com quem responde.
-5. **Processo, não pessoas.** Sem avaliação, saúde, vida pessoal ou contato: o arquivo circula.
+5. **O agente mostra, o negócio aceita.** O critério de saída é calculado; o aceite tem nome, data e versão, e pode ter ressalvas.
+6. **Processo, não pessoas.** Sem avaliação, saúde, vida pessoal ou contato: o arquivo circula.
 
 ## Estrutura
 
@@ -24,6 +25,8 @@ Conduz uma pessoa de produto e o time de negócio no mapeamento do processo atua
 | `mapa-codigo` | Como rodar o script, as ações e a entrega; o script e os dois arquivos de `assets/` |
 | `mapa-validacao` | Sessão, cópias devolvidas, votos diferentes e uso do HTML |
 
+**Prontidão.** Onze critérios, calculados num lugar só (`calcular_prontidao`) e mostrados pelo script e pela Visão geral do mapa. O centro são as atividades críticas: confirmadas pelo negócio, validadas por quem executa, medidas (execução, espera e volume) e com as dores explicadas.
+
 **Versão e revisão.** Cada gravação sobe a revisão (v1 r02). A versão só sobe quando a validação do time é incorporada.
 
 ## Código
@@ -31,7 +34,7 @@ Conduz uma pessoa de produto e o time de negócio no mapeamento do processo atua
 | Arquivo | O que faz |
 |---|---|
 | `codigo/mapa_modelo.py` | O bloco de atualização: listas, ids, posição no fluxo e conferências |
-| `codigo/mapa_pendencias.py` | O que falta, e com quem |
+| `codigo/mapa_pendencias.py` | O que falta, e com quem; prontidão e etapa |
 | `codigo/mapa_validacao.py` | Votos, conflitos e a versão nova |
 | `codigo/mapa_html.py` | Ler e gravar o mapa dentro do HTML |
 | `codigo/cli_mapa.py` | As ações da linha de comando |
@@ -39,7 +42,7 @@ Conduz uma pessoa de produto e o time de negócio no mapeamento do processo atua
 | `pacote/skills/mapa-codigo/assets/mapa-as-is.html` | O modelo do HTML, em branco |
 | `pacote/skills/mapa-codigo/assets/exemplo-mapa.json` | O mapa fictício do comando `exemplo` e do `exemplo.html` |
 
-**As regras existem em dois lugares,** no script e no JavaScript do HTML, porque o HTML também junta notas e aplica blocos sozinho. O `conferir_codigo.py` roda 60 combinações sorteadas nos dois e compara. Mudou um, mude o outro.
+**As regras existem em dois lugares,** no script e no JavaScript do HTML, porque o HTML também junta notas e aplica blocos sozinho. O `conferir_codigo.py` roda 120 combinações sorteadas nos dois e compara. Mudou um, mude o outro.
 
 Depois de mudar o código, na raiz do repositório:
 
@@ -55,6 +58,15 @@ Mudou as instruções: atualize também o `agente.md`, que sai do pacote pelo `i
 
 ## Decisões
 
+- v1.1.0 (2026-12-23): critério de saída, atividades críticas e medidas.
+  - **Uma regra só para "validado".** A skill pedia 80% das atividades; o código, 100%, sem olhar contexto, dores nem conflitos. Um mapa com o contexto vazio, ou com um conflito aberto, aparecia como validado. Agora só o aceite do negócio leva a essa etapa, e escrever a etapa à mão não basta.
+  - **100% das críticas, em vez de 80% do total.** O percentual deixava passar justamente a atividade que mais importa.
+  - **Só o negócio confirma o que é crítico.** O agente e o script sugerem. Sem o nome de quem confirmou, vale como sugestão.
+  - **Três medidas, e só nas críticas.** "Não sabemos" é resposta válida, para não induzir número inventado. Erro, retrabalho e causa ficam na dor.
+  - **Aceite com ressalvas.** Com critério em aberto, o aceite passa se o negócio disser o que aceitou deixar para depois. O que estava em aberto fica gravado.
+  - **O aceite vale para o que foi aceito.** Mudou o processo, ele cai e continua no histórico.
+  - **Mapas da v1.0** abrem sem conversão. Tempo e volume antigos aparecem, e o agente pede só a base (medido ou estimado).
+  - Fica para a próxima versão: o mapa de dados, uma visão de origem, tratamento e destino montada a partir das atividades.
 - v1.0.0 (2026-12-22):
   - **O script roda dentro do agente,** em vez de um editor à parte: quem usa pode não ter como editar o HTML.
   - **O pedido vai como argumento de um comando,** com um `find` que acha o script em qualquer pasta. O caminho das skills muda entre o Copilot e o Claude.
@@ -67,6 +79,7 @@ Mudou as instruções: atualize também o `agente.md`, que sai do pacote pelo `i
 
 ## A validar em conversa
 
+- Se as três medidas cansam o entrevistado e quantas atividades acabam como críticas.
 - A bateria inteira, no Copilot com um modelo GPT e no Claude.
 - Se o Copilot aceita .html como anexo. Se não aceitar, renomear para .txt funciona: o script lê os dois.
 - Quantas cópias do time cabem como anexo numa mensagem.

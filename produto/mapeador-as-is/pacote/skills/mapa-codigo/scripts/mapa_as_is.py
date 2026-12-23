@@ -21,7 +21,9 @@ COL_NOME = {"pessoas": "pessoa", "personas": "persona", "sistemas": "ferramenta"
             "kpis": "KPI", "glossario": "termo do glossário", "fontes": "fonte", "sessoes": "sessão",
             "perguntas": "grupo de perguntas", "extras": "seção extra"}
 SET_OBJ = ["meta", "contexto", "validacao", "solucao", "calendario"]
-CAMPOS_BLOCO = ["mapa_asis", "projeto", "resumo", "set", "upsert", "listas", "substituir", "remover", "versao_base"]
+CAMPOS_BLOCO = ["mapa_asis", "projeto", "resumo", "set", "upsert", "listas", "substituir", "remover", "aceite", "versao_base"]
+# o que o aceite do negócio cobre: mudou algo aqui, o aceite anterior deixa de valer
+COBERTO = ["contexto", "macro", "personas", "fluxos", "sistemas", "regras", "indicadores"]
 CH_ITEM = ["texto", "acao", "indicador", "titulo", "nome", "termo", "rotulo", "oque", "dia"]
 FORA_DO_ITEM = ("id", "apos", "antes", "novo", "remover")
 
@@ -560,7 +562,12 @@ def aplicar_bloco(base, b, R):
     for k in b:
         if k not in CAMPOS_BLOCO:
             R.avisos.append(f"Campo '{k}' do bloco foi ignorado (use set, upsert, listas ou remover).")
-    st, up, ls, rm = (b.get(k) if isinstance(b.get(k), dict) else {} for k in ("set", "upsert", "listas", "remover"))
+    retrato = json.dumps({k: d.get(k) for k in COBERTO}, sort_keys=True)
+    for k in ("set", "upsert", "listas", "remover"):
+        if isinstance(b.get(k), dict) and "aceites" in b[k]:
+            R.erros.append(f'{k}.aceites: o aceite do negócio só entra pelo campo "aceite" do bloco.')
+    st, up, ls, rm = ({c: v for c, v in b[k].items() if c != "aceites"} if isinstance(b.get(k), dict) else {}
+                      for k in ("set", "upsert", "listas", "remover"))
     for k, v in st.items():
         antes = json.dumps(d.get(k), sort_keys=True)
         if k in SET_OBJ and isinstance(v, dict):
@@ -663,7 +670,100 @@ def aplicar_bloco(base, b, R):
             remover_item(d, c, x, R)
     if not (isinstance(st.get("meta"), dict) and st["meta"].get("data")):
         d["meta"]["data"] = hoje_iso()
+    if json.dumps({k: d.get(k) for k in COBERTO}, sort_keys=True) != retrato:
+        for a in arr(d.get("aceites")):
+            if not a.get("mudou"):
+                a["mudou"] = hoje_iso()
+                R.avisos.append(f"O processo mudou depois do aceite de {a.get('quem')}: ele não vale mais para este mapa.")
+    if b.get("aceite") is not None:
+        registrar_aceite(d, b["aceite"], R)
     return d
+
+
+def aceite_vigente(d):
+    return next((a for a in reversed(arr(d.get("aceites"))) if isinstance(a, dict) and not a.get("mudou")), None)
+
+
+def registrar_aceite(d, x, R):
+    """O aceite tem nome, data e a versão aceita. Com critério em aberto, só passa com as ressalvas do negócio."""
+    quem = str(x.get("quem") or "").strip() if isinstance(x, dict) else ""
+    if not quem:
+        R.erros.append('aceite: falta "quem", a pessoa do negócio que aceitou o mapa.')
+        return
+    lista = arr(d.get("aceites"))
+    if x.get("retirar"):
+        d["aceites"] = [a for a in lista if a.get("mudou") or norm(a.get("quem")) != norm(quem)]
+        if len(d["aceites"]) == len(lista):
+            R.avisos.append(f"Não há aceite de {quem} para retirar.")
+        else:
+            R.reg("remover", "aceite", quem)
+        return
+    if R.erros:
+        return
+    abertos = [c["titulo"] for c in calcular_pendencias(d)["prontidao"]["criterios"] if not c["ok"] and c["id"] != "aceite"]
+    if abertos and not x.get("ressalvas"):
+        R.erros.append(f"aceite: {len(abertos)} critério(s) em aberto ({'; '.join(abertos)}). Para aceitar assim mesmo, escreva em "
+                       '"ressalvas" o que o negócio aceitou deixar em aberto.')
+        return
+    a = {"quem": quem, "data": x.get("data") or hoje_iso(), "versao": d["meta"].get("versao") or 1}
+    for k in ("papel", "ressalvas"):
+        if x.get(k):
+            a[k] = x[k]
+    if abertos:
+        a["em_aberto"] = abertos
+    d["aceites"] = [y for y in lista if y.get("mudou") or norm(y.get("quem")) != norm(quem)] + [a]
+    R.reg("registrar", "aceite", f"{quem} · v{a['versao']}" + (" · com ressalvas" if x.get("ressalvas") else ""))
+
+
+# ---------------------------------------------------------------- atividade crítica e medidas
+MEDIDAS = [("execucao", "tempo de execução", "esforco"), ("espera", "tempo de espera", ""), ("volume", "volume", "volume")]
+
+
+def critica_de(s):
+    """"sim", "nao", "sugerida" ou "". Dor de impacto alto já sugere; "sim" e "nao" só valem com o nome de quem confirmou."""
+    if (s.get("status") or "doc") in ("gap", "fut"):
+        return ""
+    v = valor_critica(s)
+    if v in ("sim", "nao") and s.get("critica_quem"):
+        return v
+    alta = any(isinstance(x, dict) and norm(x.get("impacto")) == "alto" for x in arr(s.get("dores")))
+    return "sugerida" if v in ("sim", "sugerida") or alta else ""
+
+
+def valor_critica(s):
+    v = s.get("critica")
+    return "sim" if v is True else "nao" if v is False else norm(v).strip()
+
+
+def base_medida(x):
+    b = re.sub(r"[_\s]+", " ", norm(x)).strip()
+    return {"medida": "medido", "estimada": "estimado", "nao sabemos": "nao_sabemos", "nao sei": "nao_sabemos"}.get(b, b)
+
+
+def medida_de(s, k):
+    """{valor, base, fonte} de uma medida. Mapas antigos têm só o texto em esforco e volume, sem a base."""
+    m = s.get("medidas") if isinstance(s.get("medidas"), dict) else {}
+    x = m.get(k)
+    if x in (None, "", {}):
+        x = s.get(next(c for n, _, c in MEDIDAS if n == k))
+    x = x if isinstance(x, dict) else {"valor": x}
+    v = x.get("valor")
+    return {"valor": "" if v is None else str(v).strip(), "base": base_medida(x.get("base")), "fonte": x.get("fonte") or ""}
+
+
+def falta_medida(s, k):
+    nome, m = next(r for n, r, _ in MEDIDAS if n == k), medida_de(s, k)
+    if m["base"] == "nao_sabemos":
+        return ""
+    if not m["valor"]:
+        return nome
+    if m["base"] not in ("medido", "estimado"):
+        return f"{nome} (medido ou estimado?)"
+    return f"fonte do {nome}" if m["base"] == "medido" and not m["fonte"] else ""
+
+
+def texto_dor(x):
+    return str(x.get("texto") or "") if isinstance(x, dict) else str(x)
 
 
 def validar_mapa(d, R):
@@ -705,6 +805,18 @@ def validar_mapa(d, R):
             r = s.get("raia")
             if not (0 <= r < len(raias) if eh_inteiro(r) else r in raias):
                 R.erros.append(f"Atividade {s.get('id')}: a raia '{r}' não está nas raias do fluxo {f.get('id')}.")
+            if valor_critica(s) not in ("", "sim", "nao", "sugerida"):
+                R.erros.append(f"Atividade {s.get('id')}: \"critica\" é sim, nao ou sugerida.")
+            elif valor_critica(s) in ("sim", "nao") and not s.get("critica_quem"):
+                R.avisos.append(f"Atividade {s.get('id')}: sem \"critica_quem\" (quem do negócio confirmou), \"critica\" não vale como confirmação.")
+            md = s.get("medidas")
+            if md is not None and not isinstance(md, dict):
+                R.erros.append(f"Atividade {s.get('id')}: \"medidas\" é um objeto com execucao, espera e volume.")
+            for k in md if isinstance(md, dict) else ():
+                if k not in [n for n, _, _ in MEDIDAS]:
+                    R.erros.append(f"Atividade {s.get('id')}: a medida '{k}' não existe (use execucao, espera e volume).")
+                elif medida_de(s, k)["base"] not in ("", "medido", "estimado", "nao_sabemos"):
+                    R.erros.append(f"Atividade {s.get('id')}: a \"base\" de {k} é medido, estimado ou nao_sabemos.")
             for x in arr(s.get("regras")):
                 if x not in regras:
                     R.avisos.append(f"Atividade {s['id']} cita a regra '{x}', que não existe.")
@@ -719,6 +831,8 @@ def validar_mapa(d, R):
     for m in arr(d.get("macro")):
         if m.get("fluxo") and not achar_fluxo(d, m["fluxo"]):
             R.avisos.append(f"Macroetapa {m.get('id')} aponta para o fluxo '{m['fluxo']}', que não existe.")
+    if d["meta"].get("etapa") in ("validado", "handoff") and not aceite_vigente(d):
+        R.avisos.append(f"A etapa \"{d['meta']['etapa']}\" só vale com o aceite do negócio: até lá, o mapa segue em validação.")
 
 
 def simular(base, bloco):
@@ -747,21 +861,104 @@ def raia_de(f, s):
     return raias[r] if eh_inteiro(r) and 0 <= r < len(raias) else r
 
 
-def etapa_atual(d):
-    meta = d.get("meta") or {}
-    if meta.get("etapa") in dict(ETAPAS):
-        return meta["etapa"]
-    fl = arr(d.get("fluxos"))
-    if not fl:
+def etapa_atual(d, pront):
+    """Só o aceite do negócio leva a "validado". Sem ele, a etapa escrita à mão vale até "validacao"."""
+    etapa = (d.get("meta") or {}).get("etapa")
+    if pront["aceite"]:
+        return "handoff" if etapa == "handoff" else "validado"
+    if etapa in ("entrevistas", "validacao"):
+        return etapa
+    if etapa in ("validado", "handoff"):
+        return "validacao"
+    if not arr(d.get("fluxos")):
         return "preparacao"
-    asis = [s for f in fl for s in arr(f.get("etapas")) if (s.get("status") or "doc") not in ("gap", "fut")]
-    bloq = any(isinstance(it, dict) and it.get("bloqueia") and not it.get("resposta")
-               for g in arr(d.get("perguntas")) for it in arr(g.get("itens")))
-    if asis and all(s.get("status") == "ok" for s in asis) and not bloq:
-        return "validado"
-    if any(not s.get("planejada") and "valid" in norm(s.get("tipo") or "") for s in arr(d.get("sessoes"))):
+    if pront["pronto"] or arr(d.get("aceites")) or any(not s.get("planejada") and "valid" in norm(s.get("tipo") or "") for s in arr(d.get("sessoes"))):
         return "validacao"
     return "entrevistas"
+
+
+def conflitos_abertos(d):
+    """Os conflitos da lista "Para revisar" que o time ainda não resolveu no mapa."""
+    v = d.get("validacao")
+    etapas = {s.get("id"): s for f in arr(d.get("fluxos")) for s in arr(f.get("etapas"))}
+    regras = {r.get("id"): r for r in arr(d.get("regras"))}
+    out = []
+    for x in arr(v.get("revisar")) if isinstance(v, dict) else []:
+        t = texto_dor(x)
+        if not t.startswith("CONFLITO"):
+            continue
+        m = re.match(r"CONFLITO · (\S+) \[([^\]]+)\]", t)
+        tipo, (a, _, b) = m[1] if m else "", (m[2] if m else "").partition("#")
+        if tipo == "Atividade":
+            aberto = (etapas.get(a) or {}).get("status") == "val"
+        elif tipo == "Tarefa":
+            aberto = any(str(y.get("id")) == b and y.get("verificar") for y in arr((etapas.get(a) or {}).get("tarefas")))
+        elif tipo == "Regra":
+            aberto = (regras.get(a) or {}).get("status") == "val"
+        elif tipo == "Pergunta":
+            aberto = any(g.get("id") == a and str(it.get("id")) == b and not it.get("resposta")
+                         for g in arr(d.get("perguntas")) for it in arr(g.get("itens")))
+        else:
+            aberto = True
+        if aberto:
+            out.append(curto(t[len("CONFLITO · "):], 110))
+    return out
+
+
+def calcular_prontidao(d, falta):
+    """O critério de saída, num lugar só: o que precisa estar no mapa para o negócio dar o aceite. O agente mostra; quem
+    aceita é uma pessoa, e pode aceitar com ressalvas."""
+    asis = [s for f in arr(d.get("fluxos")) for s in arr(f.get("etapas")) if (s.get("status") or "doc") not in ("gap", "fut")]
+    crit = [s for s in asis if critica_de(s) in ("sim", "sugerida")]
+    ids, sem = {s.get("id") for s in crit}, [] if crit else ["defina primeiro as atividades críticas"]
+    C = []
+
+    def criterio(ident, titulo, faltam, nota=""):
+        C.append({"id": ident, "titulo": titulo, "ok": not faltam, "faltam": faltam, "nota": nota})
+
+    def nome(s):
+        return f"{curto(s.get('titulo'), 60)} [{s.get('id')}]"
+    criterio("contexto", "Contexto, problema, objetivos e escopo", falta.get(("contexto", "contexto"), []))
+    criterio("e2e", "Processo mapeado de ponta a ponta", falta.get(("macro", "e2e"), []))
+    sug, soltas = [s for s in crit if critica_de(s) == "sugerida"], sum(critica_de(s) == "" for s in asis)
+    criterio("criticas", "Atividades críticas confirmadas pelo negócio",
+             ["confirmar: " + nome(s) for s in sug] or ([] if crit else ["nenhuma atividade crítica definida"]),
+             f"{len(crit) - len(sug)} confirmada(s)" + (f"; {soltas} atividade(s) sem avaliação" if soltas else ""))
+    criterio("validadas", "Atividades críticas validadas por quem executa", sem + [nome(s) for s in crit if s.get("status") != "ok"])
+    med = [(s, [x for x in (falta_medida(s, k) for k, _, _ in MEDIDAS) if x]) for s in crit]
+    ns = sum(medida_de(s, k)["base"] == "nao_sabemos" for s in crit for k, _, _ in MEDIDAS)
+    criterio("medidas", "Execução, espera e volume das críticas", sem + [f"{nome(s)}: {', '.join(x)}" for s, x in med if x],
+             f"{ns} resposta(s) “não sabemos”" if ns else "")
+    dor = [f"{nome(s)}: {', '.join(x)}" for s, x in ((s, falta_dor(s)) for s in crit) if x]
+    criterio("dores", "Dores das críticas com impacto e causa",
+             sem + (dor or ([] if any(arr(s.get("dores")) for s in asis) else ["nenhuma dor registrada nas atividades"])))
+    citadas = {r for s in crit for r in arr(s.get("regras"))}
+    regras = [r for r in arr(d.get("regras")) if r.get("id") in citadas or ids & set(arr(r.get("etapas")))]
+    criterio("regras", "Regras das críticas descritas, com dono e validadas",
+             sem + [f"{r['id']}: {', '.join(falta['regra', r['id']])}" for r in regras if falta.get(("regra", r["id"]))],
+             "" if regras or sem else "nenhuma regra ligada às críticas")
+    usados = list(dict.fromkeys(x for s in crit for x in arr(s.get("sistemas"))))
+    cad = {x["id"]: x for x in arr(d.get("sistemas"))}
+    criterio("dados", "Dados e ferramentas das críticas com dono e atualização",
+             sem + [f"{x}: não está em Dados & ferramentas" if x not in cad else f"{cad[x].get('nome')}: {', '.join(falta['sistema', x])}"
+                    for x in usados if x not in cad or falta.get(("sistema", x))])
+    criterio("perguntas", "Nenhuma pergunta bloqueante em aberto",
+             [curto(it.get("texto"), 110) for g in arr(d.get("perguntas")) for it in arr(g.get("itens")) if it.get("bloqueia") and not it.get("resposta")])
+    criterio("conflitos", "Nenhum voto diferente sem decisão", conflitos_abertos(d))
+    ac, todos = aceite_vigente(d), arr(d.get("aceites"))
+    criterio("aceite", "Aceite do negócio, com nome, data e versão",
+             [] if ac else [f"o processo mudou depois do aceite de {todos[-1].get('quem')} (v{todos[-1].get('versao')})"] if todos
+             else ["ninguém do negócio deu o aceite"],
+             f"{ac['quem']}, em {data_br(ac.get('data'))}, na v{ac.get('versao')}" + (" · com ressalvas" if ac.get("ressalvas") else "") if ac else "")
+    return {"criterios": C, "atendidos": sum(c["ok"] for c in C), "total": len(C),
+            "pronto": all(c["ok"] for c in C if c["id"] != "aceite"), "aceite": ac}
+
+
+def falta_dor(s):
+    """Nas críticas, toda dor tem impacto, e a de impacto alto tem a causa."""
+    ds = [x if isinstance(x, dict) else {} for x in arr(s.get("dores"))]
+    return (["impacto da dor"] if any(not x.get("impacto") for x in ds) else []) \
+        + (["causa da dor"] if any(norm(x.get("impacto")) == "alto" and not x.get("causa") for x in ds) else [])
 
 
 def participou(nome, s):
@@ -796,8 +993,10 @@ def calcular_pendencias(d):
 
     def tile(ch, tipo, ref, titulo, checks, grupo=""):
         falta = [r for ok, r in checks if not ok]
-        bloco(ch)["itens"].append({"tipo": tipo, "ref": ref, "titulo": titulo, "grupo": grupo, "falta": falta,
-                                   "estado": "ok" if not falta else "vazio" if len(falta) == len(checks) else "parcial"})
+        x = {"tipo": tipo, "ref": ref, "titulo": titulo, "grupo": grupo, "falta": falta,
+             "estado": "ok" if not falta else "vazio" if len(falta) == len(checks) else "parcial"}
+        bloco(ch)["itens"].append(x)
+        return x
 
     sponsor = next((p["id"] for p in pessoas if norm(p.get("papel") or "") in ("sponsor", "business owner", "patrocinador")), "_pm")
     c = d.get("contexto") or {}
@@ -819,12 +1018,20 @@ def calcular_pendencias(d):
             if arr(s.get("dores")):
                 com_dor.add(own)
             st = s.get("status") or "doc"
-            checks = [(s.get("descricao"), "descrição")]
+            checks, crit = [(s.get("descricao"), "descrição")], critica_de(s)
             if st not in ("gap", "fut"):
                 checks += [(s.get("frequencia"), "frequência"), (arr(s.get("sistemas")), "sistema"),
                            (len(arr(s.get("tarefas"))) >= 2, "tarefas"),
-                           (arr(s.get("entradas")) or arr(s.get("saidas")), "entradas/saídas"), (st == "ok", "validação")]
-            tile(dono(own), "atividade", s["id"], f"{i + 1}. {s.get('titulo')}", checks, f.get("nome"))
+                           (arr(s.get("entradas")) or arr(s.get("saidas")), "entradas/saídas")]
+            basicos = any(not ok for ok, _ in checks)
+            med = [falta_medida(s, k) for k, _, _ in MEDIDAS] if crit in ("sim", "sugerida") else []
+            checks += [(not x, x) for x in med]
+            if med:
+                checks += [(not x, x) for x in falta_dor(s)] + [(crit == "sim", "confirmar se é crítica")]
+            if st not in ("gap", "fut"):
+                checks.append((st == "ok", "validação"))
+            x = tile(dono(own), "atividade", s["id"], f"{i + 1}. {s.get('titulo')}", checks, f.get("nome"))
+            x["detalhar"], x["medir"] = basicos, any(med)
     for pid, p in personas.items():
         tile(pid, "persona", pid, str(p.get("nome")), [
             (p.get("descricao"), "quem é"), (arr(p.get("objetivos")), "objetivos"), (arr(p.get("dores")) or pid in com_dor, "dores"),
@@ -852,11 +1059,15 @@ def calcular_pendencias(d):
         ab = [x for x in b["itens"] if x["estado"] != "ok"]
         if not ab and not b["perguntas"]:
             continue
-        mins = sum(2 if x["falta"] == ["validação"] else MIN_PAUTA[x["tipo"]][0 if x["estado"] == "vazio" else 1] for x in ab)
+        mins = sum(2 if x["falta"] == ["validação"] else MIN_PAUTA[x["tipo"]][0 if x["estado"] == "vazio" else 1]
+                   + (3 if x.get("medir") else 0) for x in ab)
         mins = max(15, math.ceil((mins + 3 * len(b["perguntas"])) / 15) * 15)
-        completar = sum(x["tipo"] == "atividade" and any(t != "validação" for t in x["falta"]) for x in ab)
+        completar = sum(bool(x.get("detalhar")) for x in ab)
         validar = sum("validação" in x["falta"] for x in ab)
+        medir, confirmar = sum(bool(x.get("medir")) for x in ab), sum("confirmar se é crítica" in x["falta"] for x in ab)
         obj = [f"detalhar {completar} atividade(s)"] if completar else []
+        obj += [f"medir {medir} atividade(s) crítica(s)"] if medir else []
+        obj += [f"confirmar {confirmar} atividade(s) como crítica(s)"] if confirmar else []
         obj += [f"validar {validar} item(ns)"] if validar else []
         obj += [t for k, t in (("persona", "completar o perfil"), ("contexto", "fechar contexto e objetivos"),
                                ("macro", "fechar a visão E2E")) if any(x["tipo"] == k for x in ab)]
@@ -865,14 +1076,16 @@ def calcular_pendencias(d):
         obj += [f"responder {len(b['perguntas'])} pergunta(s)"] if b["perguntas"] else []
         pauta.append(dict(b, abertos=ab, minutos=mins, objetivos=obj, vazios=sum(x["estado"] == "vazio" for x in ab)))
     pauta.sort(key=lambda b: (b["id"] == "_pm", -b["bloqueia"], b["entrevistado"] is not False, -b["vazios"], -b["minutos"]))
-    et = etapa_atual(d)
     marco = {k: v for k, v in (meta.get("proximo_marco") or {}).items() if v} if isinstance(meta.get("proximo_marco"), dict) else {}
-    marco.setdefault("titulo", MARCO_PADRAO[et])
     tiles = [x for b in blocos.values() for x in b["itens"]]
+    falta = {(x["tipo"], x["ref"]): x["falta"] for x in tiles if x["falta"]}
+    pront = calcular_prontidao(d, falta)
+    et = etapa_atual(d, pront)
+    marco.setdefault("titulo", MARCO_PADRAO[et])
     perg = [q for b in blocos.values() for q in b["perguntas"]]
     return {"etapa": et, "marco": marco, "blocos": blocos, "pauta": pauta, "completos": sum(x["estado"] == "ok" for x in tiles),
             "total": len(tiles), "perguntas": len(perg), "bloqueia": sum(q["bloqueia"] for q in perg),
-            "falta": {(x["tipo"], x["ref"]): x["falta"] for x in tiles if x["falta"]}}
+            "falta": falta, "prontidao": pront}
 
 # ==== produto/mapeador-as-is/codigo/mapa_validacao.py
 # ---------------------------------------------------------------- validações do time (bloco "map-state" do HTML)
@@ -1408,7 +1621,7 @@ def gravar(pasta, d, estado, versao_antes, limpo=False):
 # ==== produto/mapeador-as-is/codigo/cli_mapa.py
 # ---------------------------------------------------------------- linha de comando
 # A ferramenta de execução é um terminal (bash): o agente roda um comando só, com o pedido em JSON entre
-# aspas simples como argumento. Ações: novo, ler, ver, atualizar, validacoes, incorporar, desfazer, json, exemplo.
+# aspas simples como argumento. Ações: novo, ler, ver, atualizar, validacoes, incorporar, aceite, desfazer, json, exemplo.
 import sys
 
 LIMITE_SAIDA = 7000
@@ -1467,7 +1680,27 @@ def cabecalho(a, P):
          f"Etapa: {dict(ETAPAS)[P['etapa']]} · Próximo marco: {P['marco']['titulo']}"
          + (f" ({data_br(P['marco']['data'])})" if P["marco"].get("data") else "")
          + (f" · decide: {P['marco']['quem_decide']}" if P["marco"].get("quem_decide") else ""),
-         f"Andamento: {P['completos']} de {P['total']} itens completos · {P['perguntas']} pergunta(s) aberta(s), {P['bloqueia']} bloqueiam o marco"]
+         f"Andamento: {P['completos']} de {P['total']} itens completos · {P['perguntas']} pergunta(s) aberta(s), {P['bloqueia']} bloqueiam o marco",
+         linha_prontidao(P)]
+    return L
+
+
+def linha_prontidao(P):
+    p = P["prontidao"]
+    fim = f"aceito por {p['aceite']['quem']}" if p["aceite"] else "PRONTO PARA O ACEITE do negócio" if p["pronto"] else "ainda não está pronto para o aceite"
+    return f"Prontidão: {p['atendidos']} de {p['total']} critérios · {fim}"
+
+
+def linhas_prontidao(P, limite):
+    L = []
+    for c in P["prontidao"]["criterios"]:
+        L.append(f"- {'✓' if c['ok'] else '○'} {c['titulo']}" + (f" ({c['nota']})" if c["nota"] else ""))
+        L += [f"   - falta: {x}" for x in c["faltam"][:limite]]
+        if len(c["faltam"]) > limite:
+            L.append(f"   - e mais {len(c['faltam']) - limite}")
+    a = P["prontidao"]["aceite"]
+    if a and a.get("ressalvas"):
+        L.append(f"Ressalvas do aceite: {a['ressalvas']}" + (f" · em aberto na data: {'; '.join(a['em_aberto'])}" if a.get("em_aberto") else ""))
     return L
 
 
@@ -1501,6 +1734,7 @@ def acao_ler(pasta, p):
     L += ["", "## Contexto" + falta("contexto", "contexto")]
     L += [f"- {r}: {curto(re.sub(chr(10), ' ', str(c[k])), 240)}" for k, r in (("descricao", "Como funciona hoje"), ("problema", "Problema")) if c.get(k)]
     L += [f"- Objetivo: {curto(x, 140)}" for x in arr(c.get("objetivos"))]
+    L += ["", "## Prontidão para o aceite"] + linhas_prontidao(P, 3)
     L += ["", "## Próximas conversas"] + (linhas_pauta(P, False) or ["- nada pendente"])
     L += ["", "## Perguntas abertas [grupo#id] · quem responde"]
     for g in arr(d.get("perguntas")):
@@ -1510,7 +1744,7 @@ def acao_ler(pasta, p):
     L += ["", "## Fluxos e atividades: id [raia] título · tarefas · dores · status"]
     for f in arr(d.get("fluxos")):
         L.append(f"### {f['id']} · {f.get('nome')} (raias: {', '.join(map(str, arr(f.get('raias'))))})")
-        L += [f"- {s['id']} [{raia_de(f, s)}] {s.get('titulo')} · {len(arr(s.get('tarefas')))}t {len(arr(s.get('dores')))}d · {s.get('status') or 'doc'}{falta('atividade', s['id'])}"
+        L += [f"- {s['id']} [{raia_de(f, s)}] {s.get('titulo')} · {len(arr(s.get('tarefas')))}t {len(arr(s.get('dores')))}d · {s.get('status') or 'doc'}{ {'sim': ' · CRÍTICA', 'sugerida': ' · crítica?'}.get(critica_de(s), '')}{falta('atividade', s['id'])}"
               for s in arr(f.get("etapas"))]
         if arr(f.get("removidos")):
             L.append("- Retiradas (não reutilizar o id): " + ", ".join(str(r.get("id")) for r in f["removidos"]))
@@ -1530,13 +1764,17 @@ def acao_ler(pasta, p):
 
 
 def acao_ver(pasta, p):
-    """O conteúdo inteiro dos itens pedidos, com os ids de tarefas e perguntas. "pauta": o que falta, por pessoa."""
+    """O conteúdo inteiro dos itens pedidos, com os ids de tarefas e perguntas. "pauta": o que falta, por pessoa. "prontidao": o critério de saída."""
     a = escolher_base(pasta, p)
     d, L = a["mapa"], []
     for item in arr(p.get("itens")) or ["pauta"]:
         if item == "pauta":
             P = calcular_pendencias(d)
             L += cabecalho(a, P) + ["", "## O que falta, e com quem"] + linhas_pauta(P, True) + [""]
+            continue
+        if item == "prontidao":
+            P = calcular_pendencias(d)
+            L += cabecalho(a, P) + ["", "## Prontidão para o aceite"] + linhas_prontidao(P, 50) + [""]
             continue
         achou = [(item, d[item])] if item in d and not str(item).startswith("_") else []
         for col in ("fluxos", "personas", "pessoas", "sistemas", "regras", "macro", "perguntas", "indicadores", "oportunidades", "fontes"):
@@ -1574,7 +1812,8 @@ def relatorio(R, limite=40):
 
 def entregar(destino, d):
     P = calcular_pendencias(d)
-    L = [f"Andamento: {P['completos']} de {P['total']} itens completos · {P['perguntas']} pergunta(s) aberta(s), {P['bloqueia']} bloqueiam o marco"]
+    L = [f"Andamento: {P['completos']} de {P['total']} itens completos · {P['perguntas']} pergunta(s) aberta(s), {P['bloqueia']} bloqueiam o marco",
+         linha_prontidao(P)]
     if P["pauta"]:
         L += ["Falta ouvir primeiro:"] + ["  " + x for x in linhas_pauta(P, False)[:3]]
     print("\n".join(L))
@@ -1628,6 +1867,13 @@ def acao_atualizar(pasta, p, novo=False):
     print("\n".join(relatorio(T)))
     entregar(destino, d)
     return 0
+
+
+def acao_aceite(pasta, p):
+    """Registra quem do negócio aceitou o mapa, na versão atual. "retirar": true desfaz o registro."""
+    x = {k: p[k] for k in ("quem", "papel", "data", "ressalvas", "retirar") if p.get(k)}
+    b = {"mapa_asis": "atualizacao", "resumo": "Aceite do negócio", "aceite": x}
+    return acao_atualizar(pasta, dict(p, bloco=dict(b, projeto=p["projeto"]) if p.get("projeto") else b))
 
 
 def reunir(pasta, p):
@@ -1754,7 +2000,7 @@ def acao_exemplo(pasta, p):
 
 ACOES = {"novo": lambda q, p: acao_atualizar(q, p, True), "ler": acao_ler, "ver": acao_ver, "atualizar": acao_atualizar,
          "validacoes": lambda q, p: acao_validar(q, p, False), "incorporar": lambda q, p: acao_validar(q, p, True),
-         "desfazer": acao_desfazer, "json": acao_json, "exemplo": acao_exemplo}
+         "aceite": acao_aceite, "desfazer": acao_desfazer, "json": acao_json, "exemplo": acao_exemplo}
 
 
 def main(argv=None):

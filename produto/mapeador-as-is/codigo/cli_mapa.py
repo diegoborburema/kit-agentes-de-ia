@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------- linha de comando
 # A ferramenta de execução é um terminal (bash): o agente roda um comando só, com o pedido em JSON entre
-# aspas simples como argumento. Ações: novo, ler, ver, atualizar, validacoes, incorporar, desfazer, json, exemplo.
+# aspas simples como argumento. Ações: novo, ler, ver, atualizar, validacoes, incorporar, aceite, desfazer, json, exemplo.
 import sys
 
 LIMITE_SAIDA = 7000
@@ -59,7 +59,27 @@ def cabecalho(a, P):
          f"Etapa: {dict(ETAPAS)[P['etapa']]} · Próximo marco: {P['marco']['titulo']}"
          + (f" ({data_br(P['marco']['data'])})" if P["marco"].get("data") else "")
          + (f" · decide: {P['marco']['quem_decide']}" if P["marco"].get("quem_decide") else ""),
-         f"Andamento: {P['completos']} de {P['total']} itens completos · {P['perguntas']} pergunta(s) aberta(s), {P['bloqueia']} bloqueiam o marco"]
+         f"Andamento: {P['completos']} de {P['total']} itens completos · {P['perguntas']} pergunta(s) aberta(s), {P['bloqueia']} bloqueiam o marco",
+         linha_prontidao(P)]
+    return L
+
+
+def linha_prontidao(P):
+    p = P["prontidao"]
+    fim = f"aceito por {p['aceite']['quem']}" if p["aceite"] else "PRONTO PARA O ACEITE do negócio" if p["pronto"] else "ainda não está pronto para o aceite"
+    return f"Prontidão: {p['atendidos']} de {p['total']} critérios · {fim}"
+
+
+def linhas_prontidao(P, limite):
+    L = []
+    for c in P["prontidao"]["criterios"]:
+        L.append(f"- {'✓' if c['ok'] else '○'} {c['titulo']}" + (f" ({c['nota']})" if c["nota"] else ""))
+        L += [f"   - falta: {x}" for x in c["faltam"][:limite]]
+        if len(c["faltam"]) > limite:
+            L.append(f"   - e mais {len(c['faltam']) - limite}")
+    a = P["prontidao"]["aceite"]
+    if a and a.get("ressalvas"):
+        L.append(f"Ressalvas do aceite: {a['ressalvas']}" + (f" · em aberto na data: {'; '.join(a['em_aberto'])}" if a.get("em_aberto") else ""))
     return L
 
 
@@ -93,6 +113,7 @@ def acao_ler(pasta, p):
     L += ["", "## Contexto" + falta("contexto", "contexto")]
     L += [f"- {r}: {curto(re.sub(chr(10), ' ', str(c[k])), 240)}" for k, r in (("descricao", "Como funciona hoje"), ("problema", "Problema")) if c.get(k)]
     L += [f"- Objetivo: {curto(x, 140)}" for x in arr(c.get("objetivos"))]
+    L += ["", "## Prontidão para o aceite"] + linhas_prontidao(P, 3)
     L += ["", "## Próximas conversas"] + (linhas_pauta(P, False) or ["- nada pendente"])
     L += ["", "## Perguntas abertas [grupo#id] · quem responde"]
     for g in arr(d.get("perguntas")):
@@ -102,7 +123,7 @@ def acao_ler(pasta, p):
     L += ["", "## Fluxos e atividades: id [raia] título · tarefas · dores · status"]
     for f in arr(d.get("fluxos")):
         L.append(f"### {f['id']} · {f.get('nome')} (raias: {', '.join(map(str, arr(f.get('raias'))))})")
-        L += [f"- {s['id']} [{raia_de(f, s)}] {s.get('titulo')} · {len(arr(s.get('tarefas')))}t {len(arr(s.get('dores')))}d · {s.get('status') or 'doc'}{falta('atividade', s['id'])}"
+        L += [f"- {s['id']} [{raia_de(f, s)}] {s.get('titulo')} · {len(arr(s.get('tarefas')))}t {len(arr(s.get('dores')))}d · {s.get('status') or 'doc'}{ {'sim': ' · CRÍTICA', 'sugerida': ' · crítica?'}.get(critica_de(s), '')}{falta('atividade', s['id'])}"
               for s in arr(f.get("etapas"))]
         if arr(f.get("removidos")):
             L.append("- Retiradas (não reutilizar o id): " + ", ".join(str(r.get("id")) for r in f["removidos"]))
@@ -122,13 +143,17 @@ def acao_ler(pasta, p):
 
 
 def acao_ver(pasta, p):
-    """O conteúdo inteiro dos itens pedidos, com os ids de tarefas e perguntas. "pauta": o que falta, por pessoa."""
+    """O conteúdo inteiro dos itens pedidos, com os ids de tarefas e perguntas. "pauta": o que falta, por pessoa. "prontidao": o critério de saída."""
     a = escolher_base(pasta, p)
     d, L = a["mapa"], []
     for item in arr(p.get("itens")) or ["pauta"]:
         if item == "pauta":
             P = calcular_pendencias(d)
             L += cabecalho(a, P) + ["", "## O que falta, e com quem"] + linhas_pauta(P, True) + [""]
+            continue
+        if item == "prontidao":
+            P = calcular_pendencias(d)
+            L += cabecalho(a, P) + ["", "## Prontidão para o aceite"] + linhas_prontidao(P, 50) + [""]
             continue
         achou = [(item, d[item])] if item in d and not str(item).startswith("_") else []
         for col in ("fluxos", "personas", "pessoas", "sistemas", "regras", "macro", "perguntas", "indicadores", "oportunidades", "fontes"):
@@ -166,7 +191,8 @@ def relatorio(R, limite=40):
 
 def entregar(destino, d):
     P = calcular_pendencias(d)
-    L = [f"Andamento: {P['completos']} de {P['total']} itens completos · {P['perguntas']} pergunta(s) aberta(s), {P['bloqueia']} bloqueiam o marco"]
+    L = [f"Andamento: {P['completos']} de {P['total']} itens completos · {P['perguntas']} pergunta(s) aberta(s), {P['bloqueia']} bloqueiam o marco",
+         linha_prontidao(P)]
     if P["pauta"]:
         L += ["Falta ouvir primeiro:"] + ["  " + x for x in linhas_pauta(P, False)[:3]]
     print("\n".join(L))
@@ -220,6 +246,13 @@ def acao_atualizar(pasta, p, novo=False):
     print("\n".join(relatorio(T)))
     entregar(destino, d)
     return 0
+
+
+def acao_aceite(pasta, p):
+    """Registra quem do negócio aceitou o mapa, na versão atual. "retirar": true desfaz o registro."""
+    x = {k: p[k] for k in ("quem", "papel", "data", "ressalvas", "retirar") if p.get(k)}
+    b = {"mapa_asis": "atualizacao", "resumo": "Aceite do negócio", "aceite": x}
+    return acao_atualizar(pasta, dict(p, bloco=dict(b, projeto=p["projeto"]) if p.get("projeto") else b))
 
 
 def reunir(pasta, p):
@@ -346,7 +379,7 @@ def acao_exemplo(pasta, p):
 
 ACOES = {"novo": lambda q, p: acao_atualizar(q, p, True), "ler": acao_ler, "ver": acao_ver, "atualizar": acao_atualizar,
          "validacoes": lambda q, p: acao_validar(q, p, False), "incorporar": lambda q, p: acao_validar(q, p, True),
-         "desfazer": acao_desfazer, "json": acao_json, "exemplo": acao_exemplo}
+         "aceite": acao_aceite, "desfazer": acao_desfazer, "json": acao_json, "exemplo": acao_exemplo}
 
 
 def main(argv=None):

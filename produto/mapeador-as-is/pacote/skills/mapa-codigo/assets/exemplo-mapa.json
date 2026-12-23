@@ -4,7 +4,7 @@
     "titulo": "Mapeamento E2E",
     "versao": 2,
     "data": "2026-11-20",
-    "status": "EXEMPLO FICTÍCIO · AS IS validado",
+    "status": "EXEMPLO FICTÍCIO · em validação",
     "area": "Customer Service & Finanças",
     "responsavel": "PM do discovery",
     "manchete": "Da **solicitação do cliente** ao **crédito** na conta",
@@ -434,12 +434,12 @@
           "saidas": [
             "Caso aberto no CRM"
           ],
-          "volume": "~65 solicitações/dia",
-          "esforco": "10 min por caso",
           "dores": [
             {
               "texto": "Canais sem padrão: 30% chegam sem NF original anexada",
-              "impacto": "alto"
+              "impacto": "alto",
+              "quanto": "3 em 10 pedidos voltam para o cliente",
+              "causa": "Cada canal pede documentos diferentes; não há lista única"
             }
           ],
           "desejado": [
@@ -465,7 +465,27 @@
               "como": "E-mail modelo",
               "saida": "Pendência registrada"
             }
-          ]
+          ],
+          "critica": "sim",
+          "critica_motivo": "Se o pedido entra incompleto, tudo atrás atrasa",
+          "critica_quem": "Fernanda (Customer Service)",
+          "medidas": {
+            "execucao": {
+              "valor": "10 min por caso",
+              "base": "estimado",
+              "fonte": "Ana"
+            },
+            "espera": {
+              "valor": "Até 1 dia na fila",
+              "base": "estimado",
+              "fonte": "Ana"
+            },
+            "volume": {
+              "valor": "~65 solicitações/dia",
+              "base": "medido",
+              "fonte": "CRM, out/2026"
+            }
+          }
         },
         {
           "id": "S2",
@@ -532,11 +552,11 @@
           "saidas": [
             "Aprovação / recusa por e-mail"
           ],
-          "esforco": "Resposta média em 3 dias",
           "dores": [
             {
               "texto": "Aprovação por e-mail sem histórico de devoluções do cliente",
-              "impacto": "alto"
+              "impacto": "alto",
+              "causa": "O histórico fica no CRM, e o KAM aprova pelo e-mail"
             },
             {
               "texto": "E-mails se perdem — Atendimento cobra o KAM 2× em média",
@@ -567,7 +587,27 @@
               "como": "E-mail",
               "saida": "Decisão registrada no e-mail"
             }
-          ]
+          ],
+          "critica": "sim",
+          "critica_motivo": "Decide com alçada e concentra a maior espera",
+          "critica_quem": "Fernanda (Customer Service)",
+          "medidas": {
+            "execucao": {
+              "valor": "15 min por caso",
+              "base": "estimado",
+              "fonte": "Bruno"
+            },
+            "espera": {
+              "valor": "3 dias em média",
+              "base": "medido",
+              "fonte": "E-mails de 30 casos, nov/2026"
+            },
+            "volume": {
+              "valor": "~65 por dia, somando os KAMs",
+              "base": "medido",
+              "fonte": "CRM, out/2026"
+            }
+          }
         },
         {
           "id": "S4",
@@ -588,7 +628,9 @@
           ],
           "fontes": [
             "val"
-          ]
+          ],
+          "critica": "sugerida",
+          "critica_motivo": "Decide com alçada"
         },
         {
           "id": "S5",
@@ -722,13 +764,17 @@
           "regras": [
             "RN04"
           ],
-          "volume": "~45 recebimentos/dia",
           "dores": [
             {
               "texto": "14% das devoluções com divergência de quantidade ou SKU",
-              "impacto": "alto"
+              "impacto": "alto",
+              "quanto": "14% dos recebimentos; ~1 h de retrabalho em cada",
+              "causa": "O cliente emite a NF antes de separar o produto"
             },
-            "Divergência comunicada por e-mail, sem prazo de resposta"
+            {
+              "texto": "Divergência comunicada por e-mail, sem prazo de resposta",
+              "impacto": "medio"
+            }
           ],
           "desejado": [
             "Conferência com leitor de código de barras e divergência registrada no caso"
@@ -752,7 +798,25 @@
               "como": "E-mail",
               "saida": "—"
             }
-          ]
+          ],
+          "critica": "sim",
+          "critica_motivo": "Divergência bloqueia o crédito",
+          "critica_quem": "Fernanda (Customer Service)",
+          "medidas": {
+            "execucao": {
+              "valor": "25 min por recebimento",
+              "base": "estimado",
+              "fonte": "Carla"
+            },
+            "espera": {
+              "base": "nao_sabemos"
+            },
+            "volume": {
+              "valor": "~45 recebimentos/dia",
+              "base": "medido",
+              "fonte": "Planilha de controle, out/2026"
+            }
+          }
         },
         {
           "id": "L4",
@@ -881,13 +945,16 @@
           "regras": [
             "RN07"
           ],
-          "esforco": "1 dia por semana",
           "dores": [
             {
               "texto": "Lote semanal adiciona até 7 dias ao lead time",
-              "impacto": "alto"
+              "impacto": "alto",
+              "causa": "A lista de aptas é montada à mão, uma vez por semana"
             },
-            "Lista de aptas montada manualmente cruzando planilha e ERP"
+            {
+              "texto": "Lista de aptas montada manualmente cruzando planilha e ERP",
+              "impacto": "medio"
+            }
           ],
           "desejado": [
             "Crédito gerado automaticamente quando a devolução fica apta"
@@ -906,7 +973,27 @@
               "como": "Tela de créditos do ERP",
               "saida": "Notas de crédito"
             }
-          ]
+          ],
+          "critica": "sim",
+          "critica_motivo": "O crédito do cliente só sai aqui",
+          "critica_quem": "Fernanda (Customer Service)",
+          "medidas": {
+            "execucao": {
+              "valor": "1 dia por semana",
+              "base": "estimado",
+              "fonte": "Elisa"
+            },
+            "espera": {
+              "valor": "Até 7 dias, pelo lote semanal",
+              "base": "medido",
+              "fonte": "ERP, out/2026"
+            },
+            "volume": {
+              "valor": "~330 notas por lote",
+              "base": "medido",
+              "fonte": "ERP, out/2026"
+            }
+          }
         },
         {
           "id": "F4",
