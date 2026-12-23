@@ -281,6 +281,29 @@ def teste_prontidao():
     ok(abertos(s.mapa(t)["mapa"])[1] == "validacao", "retirar o aceite", t)
 
 
+def teste_visao():
+    print("Visão geral para quem é de fora")
+    ex = copy.deepcopy(EX)
+    ok(M.avisos_visao(ex) == [], "o mapa de exemplo segue a própria regra", M.avisos_visao(ex))
+    ok([k["valor"] for k in M.destaques(ex)] == [k["valor"] for k in ex["kpis"][:4]], "4 números no topo; o marcado como false fica na tabela")
+    d = mapa_pronto()
+    d["meta"]["resumo"] = "r"
+    d["kpis"] = [{"rotulo": f"n{i}", "valor": f"{i} mil"} for i in range(6)] + [{"rotulo": "Base", "valor": "312.400 (slide de volumes)"}, {"rotulo": "principal", "valor": "9%", "destaque": True}]
+    ok([k["rotulo"] for k in M.destaques(d)] == ["principal", "n0", "n1", "n2"], "no máximo 4, o destaque primeiro", M.destaques(d))
+    ok(len(M.avisos_visao(d)) == 1 and "Base" in M.avisos_visao(d)[0], "número com a fonte dentro do valor é apontado", M.avisos_visao(d))
+    d["kpis"] = []
+    for campo, txt, parte in (("descricao", "Bloqueio no ERP pelo time de XPTO", "ERP, XPTO"), ("objetivos", ["Entender o processo atual"], "objetivo do mapeamento"), ("problema", "x" * 400, "texto longo")):
+        x = copy.deepcopy(d)
+        x["contexto"][campo] = txt
+        ok(len(M.avisos_visao(x)) == 1 and parte in M.avisos_visao(x)[0], f"aponta {parte}", M.avisos_visao(x))
+    s = Sala()
+    d["contexto"]["problema"] = "Fila no ERP"
+    s.por("Mapa.html", d)
+    ok("Visão geral a reescrever" in s.rodar({"acao": "ler"}), "ler propõe reescrever um mapa antigo")
+    t = s.rodar({"acao": "atualizar", "bloco": bl(projeto="Pronto", upsert={"kpis": [{"rotulo": "a", "valor": "1"}]})})
+    ok("GRAVADO" in t and "siglas" in t, "o aviso não impede a gravação", t)
+
+
 def ordena(x):
     if isinstance(x, dict):
         return {k: ordena(v) for k, v in sorted(x.items()) if k not in ("_rev", "data", "t")}
@@ -299,6 +322,9 @@ def blocos_aleatorios(rng):
         {"upsert": {"etapas": [dict(e, fluxo=rng.choice(["sol", "rec", "fin", "xx"]))]}},
         {"upsert": {"etapas": [{"id": "N1", "fluxo": "rec", "titulo": "N", "raia": rng.choice(["log", "Nova raia", ""]), rng.choice(["apos", "antes"]): rng.choice(et), "tarefas": ["a", {"acao": "b", "id": "7"}]}]}},
         {"remover": {"etapas": [{"id": e["id"], "motivo": "m"}, "zz"], "glossario": ["cfop"], "personas": ["kam"], "perguntas": [{"grupo": "q_sol", "id": "1"}, "q_fin"]}},
+        {"upsert": {"kpis": [{"rotulo": rng.choice(["clientes", "Limite de XPTO", "x" * 61]), "valor": rng.choice(["312 mil", "312.400 (slide de volumes)", "muitos", 7, "1234567890123456"]), "destaque": rng.choice([True, False, None])}]}},
+        {"set": {"contexto": {"objetivos": [rng.choice(["Entender o AS IS (CRM) com o SAP e o ERP", "Levantar volumes", "Reduzir a perda", {"texto": "Fechar o TO BE"}])], "descricao": rng.choice(["A área de PMO (PMO) e a TI", "x" * 381, None, "ÁREA e2e NF-e O2C"])},
+                 "meta": {"resumo": rng.choice([None, "r", "Ver **KAM**"])}}, "substituir": ["contexto.objetivos"]},
         {"set": {"contexto": {"objetivos": ["Reduzir o lead time solicitação → crédito de 24 para até 10 dias"], "problema": None, "objetivo_destaque": {"texto": "t"}}, "meta": {"etapa": "validado"}, "realimentacao": "r"}},
         {"listas": {"contexto": {"escopo_fora": ["Novo", {"texto": "Novo", "novo": "Novíssimo"}], "metricas": [{"indicador": "Ligações de status por devolução", "meta": "0"}]}, "personas": [{"id": "sac", "dores": ["Mais uma"], "nome": ["x"]}], "regras": [{"id": "nao", "etapas": ["S1"]}]}},
         {"upsert": {"perguntas": [{"id": "q_log", "itens": [{"texto": "O critério de destino muda por categoria?", "resposta": "Sim"}, "Nova?", {"id": "0", "quem": "sac"}, {"id": "9"}]}, {"id": "qn", "titulo": "N", "itens": ["a", "b"]}],
@@ -386,6 +412,8 @@ def teste_paridade(n=120):
             lim = lambda l: {re.sub(r"^Bloco \d+: |undefined|None| (?=\")", "", x) for x in l}  # noqa: E731
             ok(lim(js["erros"]) == lim(py["erros"]), f"caso {i}: mesmos erros", (js["erros"], py["erros"]))
             ok(len(lim(js["avisos"])) == len(lim(py["avisos"])), f"caso {i}: mesmos avisos", (js["avisos"], py["avisos"]))
+            vg = [[x for x in y["avisos"] if x.startswith("Visão geral")] for y in (js, py)]
+            ok(vg[0] == vg[1], f"caso {i}: mesmos avisos da Visão geral", vg)
         elif c["tipo"] == "pend":
             a = [(b["bloco"], b["minutos"], b["objetivos"], b["bloqueia"], b["entrevistado"]) for b in js["pauta"]]
             b = [(b["id"], b["minutos"], b["objetivos"], b["bloqueia"], b["entrevistado"]) for b in py["pauta"]]
@@ -454,6 +482,7 @@ def teste_pacote():
     b["projeto"] = "Plano B"
     for c, campo in (("pessoas", "nome"), ("personas", "nome"), ("sistemas", "nome"), ("fluxos", "nome"), ("etapas", "titulo"), ("kpis", "rotulo"), ("perguntas", "titulo")):
         b["upsert"][c][0][campo] = "x"
+    b["upsert"]["kpis"][0]["valor"] = "1"
     b["upsert"]["perguntas"][0]["itens"][0]["texto"] = "x?"
     t = Sala().rodar({"acao": "novo", "projeto": "Plano B", "bloco": b})
     ok("GRAVADO" in t and "AVISOS" not in t, "o bloco do plano B grava sem erro nem aviso", t)
@@ -479,7 +508,7 @@ def teste_exemplos():
 
 
 if __name__ == "__main__":
-    for t in (teste_comandos, teste_validacao, teste_duas_pastas, teste_posicao, teste_prontidao, teste_paridade, teste_pacote, teste_exemplos):
+    for t in (teste_comandos, teste_validacao, teste_duas_pastas, teste_posicao, teste_prontidao, teste_visao, teste_paridade, teste_pacote, teste_exemplos):
         if len(sys.argv) < 2 or t.__name__ in sys.argv[1:]:
             t()
     print(f"\n{N - len(FALHAS)} de {N} conferências passaram.")

@@ -1,6 +1,6 @@
 ---
 name: mapa-formato
-description: 'Formato do bloco de atualização do mapa AS IS: campos de contexto, pessoas, personas, ferramentas, regras, fluxos, atividades, tarefas e perguntas; como acrescentar, alterar e retirar sem perder o que já existe; status e critérios de item completo. Use antes de montar qualquer bloco.'
+description: 'Formato do bloco de atualização do mapa AS IS: campos de contexto, pessoas, personas, ferramentas, regras, fluxos, atividades, tarefas e perguntas; como escrever a Visão geral para quem é de fora; como acrescentar, alterar e retirar sem perder o que já existe; status e critérios de item completo. Use antes de montar qualquer bloco.'
 ---
 
 ## 1. O bloco
@@ -58,13 +58,13 @@ Tudo tem `id`, salvo indicação. Ids curtos, sem espaço nem acento, estáveis;
 | `indicadores` | **nome**, formula, atual, meta, frequencia, dono, fonte |
 | `oportunidades` | **titulo**, descricao, etapas[], personas[], impacto, esforco, status |
 | `fontes` | **descricao**, tipo, data, link |
-| `kpis` | Sem id: **rotulo**, **valor** (números de destaque no topo) |
+| `kpis` | Sem id: **rotulo**, **valor**, detalhe, fonte, destaque: seção 9 |
 | `glossario` | Sem id: **termo**, **definicao** |
 | `sessoes` | Sem id: **data** + **titulo**, tipo (`entrevista`, `validação`, `workshop`), participantes[], resumo, planejada (`true` = agendada) |
 
-**`set.meta`:** titulo, area, responsavel (o PM), manchete (um `**trecho**` fica em destaque), resumo, status (selo do topo), etapa (`entrevistas`, `validacao`, `handoff`; `validado` vem do aceite, veja `mapa-validacao`), proximo_marco `{titulo, data, quem_decide}`. A versão e a revisão são do script.
+**`set.meta`:** titulo, area, responsavel (o PM), manchete (um `**trecho**` fica em destaque), resumo (a abertura da Visão geral), status (selo do topo), etapa (`entrevistas`, `validacao`, `handoff`; `validado` vem do aceite, veja `mapa-validacao`), proximo_marco `{titulo, data, quem_decide}`. A versão e a revisão são do script.
 
-**`set.contexto`:** descricao, problema, por_que_agora, objetivos[], objetivo_destaque `{titulo, texto}`, escopo_dentro[], escopo_fora[], premissas[], restricoes[], metricas[] `{indicador, atual, meta, fonte}`, sabemos[], lacunas[].
+**`set.contexto`:** descricao, problema, por_que_agora, objetivos[], objetivo_destaque `{texto}` (por que o mapeamento está sendo feito e que decisão ele apoia), escopo_dentro[], escopo_fora[], premissas[], restricoes[], metricas[] `{indicador, atual, meta, fonte}`, sabemos[], lacunas[].
 
 **`set.calendario`:** titulo, nota, dias[] `{dia, eventos: [{quando, quem, oque, destaque}]}`. **`set.solucao`** (só se pedirem): titulo, descricao, pilares[] `{titulo, itens[]}`.
 
@@ -127,11 +127,12 @@ Abertura:
 
 ~~~json
 {"acao": "novo", "projeto": "Reembolso de Despesas", "bloco": {"mapa_asis": "atualizacao", "projeto": "Reembolso de Despesas", "resumo": "Rodada 1: abertura",
- "set": {"meta": {"area": "Finanças", "responsavel": "PM do discovery", "proximo_marco": {"titulo": "Validação com Contas a Pagar", "data": "2027-01-20", "quem_decide": "Gerente de CAP"}},
-  "contexto": {"descricao": "Colaboradores pedem reembolso pelo Sistema de Despesas; CAP confere e paga.", "problema": "O reembolso leva em média 25 dias (relatório do sistema, nov/26).", "objetivos": ["Reduzir o prazo para 10 dias"]}},
+ "set": {"meta": {"area": "Finanças", "responsavel": "PM do discovery", "resumo": "Quem viaja a trabalho paga do próprio bolso e pede o dinheiro de volta. Este mapa mostra como isso acontece hoje.", "proximo_marco": {"titulo": "Validação com Contas a Pagar", "data": "2027-01-20", "quem_decide": "Gerente de CAP"}},
+  "contexto": {"descricao": "Quem gasta do próprio bolso a trabalho envia os recibos, e a equipe de pagamentos confere e devolve o dinheiro.", "problema": "O dinheiro leva em média 25 dias para voltar.", "objetivos": ["Devolver o valor certo a quem gastou, em até 10 dias"], "objetivo_destaque": {"texto": "Decidir se vale trocar a ferramenta atual."}}},
  "upsert": {"personas": [{"id": "cap", "nome": "Analista de Contas a Pagar", "papel": "Confere e paga"}, {"id": "colab", "nome": "Colaborador", "papel": "Pede o reembolso"}],
   "pessoas": [{"id": "p_ana", "nome": "Ana", "cargo": "Analista de CAP", "persona": "cap", "papel": "entrevistado"}, {"id": "p_marcos", "nome": "Marcos", "cargo": "Gerente de CAP", "papel": "sponsor"}],
   "sistemas": [{"id": "desp", "nome": "Sistema de Despesas", "tipo": "Gestão de despesas"}],
+  "kpis": [{"rotulo": "até o dinheiro voltar para quem gastou", "valor": "25 dias", "detalhe": "Média de todos os pedidos", "fonte": "Relatório do sistema de despesas, nov/26"}],
   "perguntas": [{"id": "q_abert", "titulo": "Abertura", "quem": "p_marcos", "itens": [{"texto": "Qual o volume mensal de reembolsos?", "bloqueia": true}, "Existe prazo formal de pagamento?"]}]}}}
 ~~~
 
@@ -152,4 +153,38 @@ Ajustes:
  "upsert": {"etapas": [{"id": "S3", "descricao": "Compara o recibo com o lançamento e devolve se faltar algo.", "status": "ok", "critica": "sim", "critica_quem": "Marcos", "critica_motivo": "O pagamento só sai depois dela", "medidas": {"execucao": {"valor": "5 min por recibo", "base": "estimado", "fonte": "Ana"}, "espera": {"base": "nao_sabemos"}, "volume": {"valor": "1.200 por mês", "base": "medido", "fonte": "Relatório do sistema, nov/26"}}}], "perguntas": [{"id": "q_abert", "itens": [{"id": "0", "resposta": "Cerca de 1.200 por mês (relatório do sistema)"}]}]},
  "listas": {"etapas": [{"id": "S1", "tarefas": [{"id": "1", "como": "App ou site"}, {"acao": "Enviar para aprovação"}], "dores": ["O app cai no fim do mês"]}]},
  "remover": {"etapas": [{"id": "S2", "motivo": "A aprovação é automática no sistema"}]}}}
+~~~
+
+## 9. Visão geral: para quem nunca ouviu falar do projeto
+
+A aba apresenta o tema a qualquer pessoa: diretoria, outra área, alguém que chegou hoje. Vale para `manchete`, `resumo`, `contexto`, os números do topo e as macroetapas.
+
+**O teste:** alguém de fora da empresa entenderia na primeira leitura? Então nada de sigla, nome de sistema, nome de reunião, código de documento, nem jargão de TI ou do negócio. O detalhe técnico não se perde: vai para as atividades, as regras, as ferramentas e o glossário.
+
+| Campo | O que escrever |
+|---|---|
+| `resumo` | 1 ou 2 frases: o que é o tema e por que importa |
+| `descricao` | O que é o processo, para que serve e quem participa, em 2 a 4 frases. Comece pela situação do dia a dia, não pela ferramenta |
+| `problema` | O que não vai bem e quem sente a consequência. Um número, no máximo |
+| `objetivos` | 1 a 3. O que o negócio espera do processo quando ele funciona bem. **Nunca** o que o mapeamento vai fazer: isso vai em `objetivo_destaque` |
+| `kpis` | Até 4 no topo, que deem o tamanho do tema ou do problema |
+
+| Em vez de | Escreva |
+|---|---|
+| Objetivo: "Mapear o AS IS do reembolso antes de desenhar o TO BE" | "Devolver o valor certo a quem gastou: rápido, para ninguém ficar no prejuízo, e com conferência, para não pagar o que não é devido" |
+| Objetivo: "Levantar tempos e volumes por etapa" | Não é objetivo do negócio. Vira pergunta no mapa |
+| Problema: "Baixa integração entre ERP e app, com conciliação manual" | "A equipe confere recibo por recibo, à mão, porque as informações estão em dois lugares que não conversam" |
+| Número: valor "1.210 (média jan-nov, slide 3)", rótulo "RDVs/mês" | valor "1,2 mil", rótulo "pedidos de reembolso por mês", detalhe "Média de janeiro a novembro", fonte "Apresentação de abertura, slide 3" |
+
+**Números.** `valor`: até 16 caracteres, só o número e a unidade, arredondado ("350 mil"). `rotulo`: até 60 caracteres, continuando a frase do valor. `fonte` e `detalhe` (ressalva, período, divergência) aparecem na tabela de Dados & regras, junto com os números que ficaram fora do topo.
+- `"destaque": true` põe o número entre os primeiros; `false` o deixa só na tabela. O que não cabe no formato também fica só na tabela.
+- Número contestado, ou com duas versões, não vai para o topo: `"destaque": false`, e uma pergunta.
+- O rótulo identifica o número. Para mudar o rótulo, crie o novo e tire o antigo em `remover.kpis`, no mesmo bloco, levando a fonte e a ressalva.
+
+**Reescrever a Visão geral de um mapa pronto.** Quando o `ler` ou a gravação listar avisos "Visão geral", mostre ao usuário o antes e o depois, sem mudar fatos nem números, e grave com a confirmação:
+
+~~~json
+{"acao": "atualizar", "bloco": {"mapa_asis": "atualizacao", "projeto": "Reembolso de Despesas", "resumo": "Visão geral reescrita",
+ "set": {"contexto": {"objetivos": ["Devolver o valor certo a quem gastou, sem que a pessoa precise cobrar"]}}, "substituir": ["contexto.objetivos"],
+ "upsert": {"kpis": [{"rotulo": "pedidos de reembolso por mês", "valor": "1,2 mil", "fonte": "Relatório do sistema, nov/26"}, {"rotulo": "dos recibos voltam para correção", "valor": "15%", "detalhe": "Estimativa da Ana", "destaque": true}]}}}
 ~~~

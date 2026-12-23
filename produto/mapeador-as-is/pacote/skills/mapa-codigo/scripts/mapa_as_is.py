@@ -834,6 +834,60 @@ def validar_mapa(d, R):
     if d["meta"].get("etapa") in ("validado", "handoff") and not aceite_vigente(d):
         R.avisos.append(f"A etapa \"{d['meta']['etapa']}\" só vale com o aceite do negócio: até lá, o mapa segue em validação.")
 
+    R.avisos += avisos_visao(d)
+
+
+# ---------------------------------------------------------------- Visão geral: para quem nunca ouviu falar do projeto
+TOPO_VALOR, TOPO_ROTULO, TEXTO_VISAO = 16, 60, 380
+SIGLAS_COMUNS = {"OK", "BR", "SP", "RJ", "EUA", "PDF", "CPF", "CNPJ", "TV"}
+OBJ_MAPEAMENTO = r"^(mapear|entender|levantar|documentar|quantificar|validar|identificar|diagnosticar) |as is|to be|discovery|mapeamento"
+
+
+def cabe_no_topo(k):
+    """Número de destaque: curto, com um algarismo e um rótulo de uma linha. A fonte e as ressalvas têm campo próprio."""
+    v, r = str(k.get("valor") or "").strip(), str(k.get("rotulo") or "").strip()
+    return k.get("destaque") is not False and bool(re.search(r"[0-9]", v)) and len(v) <= TOPO_VALOR and len(r) <= TOPO_ROTULO
+
+
+def destaques(d):
+    """Os até 4 números do topo; os demais ficam em Dados & regras, com a fonte."""
+    ks = [k for k in arr(d.get("kpis")) if isinstance(k, dict) and cabe_no_topo(k)]
+    return ([k for k in ks if k.get("destaque") is True] + [k for k in ks if k.get("destaque") is not True])[:4]
+
+
+def siglas(textos):
+    out = []
+    for t in textos:
+        t = str(t or "")
+        for x in re.split(r"[^A-Za-zÀ-ÿ0-9]+", t):
+            if re.search(r"^[A-Z][A-Z0-9]{1,5}$", x) and x not in SIGLAS_COMUNS and f"({x})" not in t and x not in out:
+                out.append(x)
+    return out
+
+
+def avisos_visao(d):
+    """O que, na Visão geral, um leitor de fora não entenderia. São avisos: não impedem a gravação."""
+    m, c, out = d.get("meta") or {}, d.get("contexto") if isinstance(d.get("contexto"), dict) else {}, []
+    fora = [k for k in arr(d.get("kpis")) if isinstance(k, dict) and k.get("destaque") is not False and not cabe_no_topo(k)]
+    if fora:
+        out.append(f"Visão geral: {len(fora)} número(s) fora do topo ({'; '.join(curto(k.get('rotulo'), 40) for k in fora[:4])}). Em \"valor\" vai só o "
+                   f"número (até {TOPO_VALOR} caracteres), em \"rotulo\" o que ele é, em palavras comuns; fonte e ressalvas vão em \"fonte\" e \"detalhe\".")
+    textos = [m.get("manchete"), m.get("resumo"), c.get("descricao"), c.get("problema"), c.get("por_que_agora")] + arr(c.get("objetivos"))
+    textos += [x for k in destaques(d) for x in (k.get("valor"), k.get("rotulo"))]
+    textos += [x for y in arr(d.get("macro")) for x in (y.get("titulo"), y.get("descricao"))]
+    sg = siglas(textos)
+    if sg:
+        out.append(f"Visão geral: siglas que quem é de fora não conhece ({', '.join(sg[:8])}). Troque por palavras comuns; a sigla fica no glossário.")
+    ob = [x for x in arr(c.get("objetivos")) if re.search(OBJ_MAPEAMENTO, norm(texto_dor(x)))]
+    if ob:
+        out.append(f"Visão geral: \"{curto(texto_dor(ob[0]), 60)}\" parece objetivo do mapeamento. Em \"objetivos\" vai o que o processo precisa entregar ao negócio.")
+    longos = [r for k, r in (("descricao", "descrição"), ("problema", "problema"), ("por_que_agora", "por que agora")) if len(str(c.get(k) or "")) > TEXTO_VISAO]
+    if longos:
+        out.append(f"Visão geral: texto longo ({', '.join(longos)}). Até {TEXTO_VISAO} caracteres; o detalhe vai para as atividades.")
+    if c.get("descricao") and not m.get("resumo"):
+        out.append("Visão geral: falta \"meta.resumo\", uma ou duas frases que expliquem o tema a quem nunca ouviu falar dele.")
+    return out
+
 
 def simular(base, bloco):
     """(mapa novo, Resultado). Grave só se não houver erros."""
@@ -848,10 +902,10 @@ def simular(base, bloco):
 import math
 
 ETAPAS = [("preparacao", "Preparação"), ("entrevistas", "Entrevistas"), ("validacao", "Validação com o negócio"),
-          ("validado", "AS IS validado"), ("handoff", "Handoff TO BE / PRD")]
-MARCO_PADRAO = {"preparacao": "Kickoff e primeiras entrevistas", "entrevistas": "Sessão de validação do AS IS",
-                "validacao": "AS IS validado com o negócio", "validado": "Handoff para TO BE / PRD",
-                "handoff": "Discovery concluído"}
+          ("validado", "Mapa aceito"), ("handoff", "Início da próxima fase")]
+MARCO_PADRAO = {"preparacao": "Primeiras entrevistas", "entrevistas": "Reunião para validar o mapa",
+                "validacao": "Aceite do mapa pelo negócio", "validado": "Início da próxima fase",
+                "handoff": "Mapeamento concluído"}
 MIN_PAUTA = {"contexto": (20, 10), "macro": (15, 8), "persona": (10, 5), "atividade": (10, 5), "sistema": (4, 2),
              "regra": (5, 3)}
 
@@ -1731,6 +1785,9 @@ def acao_ler(pasta, p):
     rev = arr((d.get("validacao") or {}).get("revisar"))
     if rev:
         L += ["", f"## Para revisar com o time ({len(rev)})"] + [f"- {x}" for x in rev]
+    av = avisos_visao(d)
+    if av:
+        L += ["", "## Visão geral a reescrever (proponha ao usuário)"] + [f"- {x[13:]}" for x in av]
     L += ["", "## Contexto" + falta("contexto", "contexto")]
     L += [f"- {r}: {curto(re.sub(chr(10), ' ', str(c[k])), 240)}" for k, r in (("descricao", "Como funciona hoje"), ("problema", "Problema")) if c.get(k)]
     L += [f"- Objetivo: {curto(x, 140)}" for x in arr(c.get("objetivos"))]

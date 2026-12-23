@@ -25,7 +25,9 @@ Conduz uma pessoa de produto e o time de negócio no mapeamento do processo atua
 | `mapa-codigo` | Como rodar o script, as ações e a entrega; o script e os dois arquivos de `assets/` |
 | `mapa-validacao` | Sessão, cópias devolvidas, votos diferentes e uso do HTML |
 
-**Prontidão.** Onze critérios, calculados num lugar só (`calcular_prontidao`) e mostrados pelo script e pela Visão geral do mapa. O centro são as atividades críticas: confirmadas pelo negócio, validadas por quem executa, medidas (execução, espera e volume) e com as dores explicadas.
+**Prontidão.** Onze critérios, calculados num lugar só (`calcular_prontidao`) e mostrados pelo script e no fim da aba Pendências. O centro são as atividades críticas: confirmadas pelo negócio, validadas por quem executa, medidas (execução, espera e volume) e com as dores explicadas.
+
+**Visão geral.** É a apresentação do tema para quem nunca ouviu falar dele. O script confere o que dá para conferir (`avisos_visao`: número longo, sigla, objetivo do mapeamento no lugar do objetivo do negócio, texto comprido, falta de resumo) e avisa sem impedir a gravação. O resto é regra de escrita, na seção 9 da `mapa-formato`.
 
 **Versão e revisão.** Cada gravação sobe a revisão (v1 r02). A versão só sobe quando a validação do time é incorporada.
 
@@ -58,6 +60,12 @@ Mudou as instruções: atualize também o `agente.md`, que sai do pacote pelo `i
 
 ## Decisões
 
+- v1.2.0 (2026-12-23): Visão geral para quem é de fora, a partir do uso real.
+  - **A fonte espremia o número.** O agente é obrigado a citar a fonte, e o número do topo não tinha campo para ela: a fonte e as ressalvas entravam no valor. Agora há `fonte` e `detalhe`, e uma tabela "De onde vêm os números" em Dados & regras.
+  - **No máximo 4 números no topo, e curtos.** O que não cabe vai para a tabela; nada é cortado nem apagado.
+  - **Objetivo é do negócio, não do mapeamento.** O roteiro perguntava o que motivou o discovery e recebia de volta o objetivo do discovery. O motivo do mapeamento ficou em `objetivo_destaque`, no bloco de andamento.
+  - **Só o que apresenta o tema fica na Visão geral.** Critérios do aceite, o que mudou, premissas, lacunas e o resumo do mapeamento foram para Pendências; sessões, para Referência.
+  - **O exemplo também ensinava errado:** tinha siglas e objetivo do discovery. Foi reescrito, e a conferência automática cobra que siga a própria regra.
 - v1.1.0 (2026-12-23): critério de saída, atividades críticas e medidas.
   - **Uma regra só para "validado".** A skill pedia 80% das atividades; o código, 100%, sem olhar contexto, dores nem conflitos. Um mapa com o contexto vazio, ou com um conflito aberto, aparecia como validado. Agora só o aceite do negócio leva a essa etapa, e escrever a etapa à mão não basta.
   - **100% das críticas, em vez de 80% do total.** O percentual deixava passar justamente a atividade que mais importa.

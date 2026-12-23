@@ -110,6 +110,9 @@ def acao_ler(pasta, p):
     rev = arr((d.get("validacao") or {}).get("revisar"))
     if rev:
         L += ["", f"## Para revisar com o time ({len(rev)})"] + [f"- {x}" for x in rev]
+    av = avisos_visao(d)
+    if av:
+        L += ["", "## Visão geral a reescrever (proponha ao usuário)"] + [f"- {x[13:]}" for x in av]
     L += ["", "## Contexto" + falta("contexto", "contexto")]
     L += [f"- {r}: {curto(re.sub(chr(10), ' ', str(c[k])), 240)}" for k, r in (("descricao", "Como funciona hoje"), ("problema", "Problema")) if c.get(k)]
     L += [f"- Objetivo: {curto(x, 140)}" for x in arr(c.get("objetivos"))]
