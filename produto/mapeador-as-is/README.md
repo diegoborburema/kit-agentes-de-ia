@@ -77,6 +77,8 @@ Dá para colar as instruções e anexar os `SKILL.md` como arquivos. Sem o scrip
 4. **Anexe todas as cópias** e peça "incorporar". O agente mostra o que vai mudar e os votos diferentes antes de gravar a v2.
 5. **Peça o aceite.** Pergunte "está pronto?". Quando o negócio aceitar, diga quem foi: o agente registra o nome, a data e a versão. Dá para aceitar com ressalvas. Se o processo mudar depois, o aceite deixa de valer.
 
+**Depois do mapa:** anexe o arquivo no [Arquiteto de Solução](../arquiteto-de-solucao/), que lê as dores, os papéis, as bases e o fluxo e ajuda a definir o que construir.
+
 ## Comandos durante a conversa
 
 - **"o que falta"**: a pauta por pessoa.

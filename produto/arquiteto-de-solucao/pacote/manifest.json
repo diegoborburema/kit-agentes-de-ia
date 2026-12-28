@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "id": "867a6187-243f-5b8e-b5fb-eb50337ed6b2",
+  "developer": {
+    "name": "Kit de agentes de IA (github.com/diegoborburema)",
+    "websiteUrl": "https://go.microsoft.com/fwlink/?linkid=2352565",
+    "privacyUrl": "https://go.microsoft.com/fwlink/?linkid=2138865",
+    "termsOfUseUrl": "https://go.microsoft.com/fwlink/?linkid=2138950"
+  },
+  "name": {
+    "short": "Arquiteto de Solução",
+    "full": "Arquiteto de Solução"
+  },
+  "description": {
+    "short": "Criado com o Construtor de Agentes do Microsoft 365 Copilot",
+    "full": "Transforma o mapa AS-IS num painel visual da solução: dores priorizadas, alternativas, requisitos com MoSCoW, jornada antes e depois, dados, entregas da POC à escala e protótipo navegável, para decidir no Gate 1 se vale construir."
+  },
+  "icons": {
+    "outline": "outline.png",
+    "color": "color.png"
+  },
+  "accentColor": "#E3F1EE",
+  "validDomains": [
+    "*.botframework.com",
+    "*.*.botframework.com",
+    "copilotstudio.microsoft.com",
+    "copilotstudio.preview.microsoft.com"
+  ],
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "867a6187-243f-5b8e-b5fb-eb50337ed6b2.gpt.a91e4db8-2a74-5a75-8e19-3fcb4ee744b0",
+        "file": "declarativeAgent_0.json"
+      }
+    ]
+  }
+}
