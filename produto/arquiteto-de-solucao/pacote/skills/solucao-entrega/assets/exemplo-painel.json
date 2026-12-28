@@ -1,0 +1,1382 @@
+{
+  "painel": {
+    "formato": "solucao-2",
+    "meta": {
+      "projeto": "Devoluções Quaresmeira",
+      "revisao": 3,
+      "manchete": "Do pedido de devolução ao crédito em **10 dias**, com status visível",
+      "resumo": "Exemplo fictício. Uma fila única para registrar, aprovar e liberar o crédito das devoluções, com histórico do cliente e liberação diária.",
+      "area": "Customer Service & Finanças",
+      "pm": "PM do discovery",
+      "decisao": "Investir na fila única de devoluções?",
+      "gate": "Em preparação",
+      "marco": "20/01/2027 · Revisão da solução com o Comitê de Devoluções",
+      "aceite_asis": "Aceite com ressalvas em 10/12/2026 (fictício)"
+    },
+    "asis": {
+      "projeto": "Devoluções Quaresmeira",
+      "versao": 2,
+      "revisao": 1,
+      "aceites": [],
+      "bloqueios": [
+        "O Gerente Comercial aprova todas acima de R$ 30 mil ou só as de clientes recorrentes?",
+        "É possível gerar crédito diariamente sem impacto fiscal?"
+      ],
+      "fluxos": [
+        {
+          "id": "sol",
+          "nome": "1 · Solicitação & aprovação",
+          "cor": "#00A6A6",
+          "etapas": [
+            {
+              "id": "S1",
+              "titulo": "Recebe a solicitação do cliente",
+              "col": 0,
+              "papel": "Analista de Atendimento",
+              "sistemas": [
+                "E-mail",
+                "CRM de Atendimento"
+              ],
+              "frequencia": "Diário",
+              "descricao": "Solicitações chegam por e-mail, telefone ou via KAM. O Atendimento abre um caso no CRM para cada pedido.",
+              "dores": 1,
+              "confirmada": true,
+              "critica": "sim",
+              "medidas": "execução: 10 min por caso (estimado) · espera: Até 1 dia na fila (estimado) · volume: ~65 solicitações/dia (medido)"
+            },
+            {
+              "id": "S2",
+              "titulo": "Valida documentação e prazo",
+              "col": 1,
+              "papel": "Analista de Atendimento",
+              "sistemas": [
+                "CRM de Atendimento",
+                "ERP"
+              ],
+              "frequencia": "Diário",
+              "descricao": "Confere NF original, motivo, fotos (se avaria) e se está dentro do prazo de 30 dias da emissão.",
+              "dores": 1,
+              "confirmada": true,
+              "critica": "",
+              "medidas": ""
+            },
+            {
+              "id": "S3",
+              "titulo": "Analisa motivo e aprova (até R$ 30 mil)",
+              "col": 2,
+              "papel": "KAM",
+              "sistemas": [
+                "E-mail",
+                "Planilha de controle de devoluções"
+              ],
+              "frequencia": "Sob demanda",
+              "descricao": "Atendimento envia e-mail ao KAM com os dados do caso. O KAM avalia motivo e histórico do cliente e responde aprovando ou recusando.",
+              "dores": 2,
+              "confirmada": true,
+              "critica": "sim",
+              "medidas": "execução: 15 min por caso (estimado) · espera: 3 dias em média (medido) · volume: ~65 por dia, somando os KAMs (medido)"
+            },
+            {
+              "id": "S4",
+              "titulo": "Aprova devoluções acima da alçada",
+              "col": 3,
+              "papel": "Gerente Comercial",
+              "sistemas": [
+                "E-mail"
+              ],
+              "frequencia": "Semanal",
+              "descricao": "Devoluções acima de R$ 30 mil seguem para o Gerente Comercial, que consolida e aprova uma vez por semana.",
+              "dores": 0,
+              "confirmada": false,
+              "critica": "sugerida",
+              "medidas": ""
+            },
+            {
+              "id": "S5",
+              "titulo": "Cria ordem de devolução no ERP",
+              "col": 4,
+              "papel": "Analista de Atendimento",
+              "sistemas": [
+                "ERP"
+              ],
+              "frequencia": "Diário",
+              "descricao": "Com a aprovação, o Atendimento cria a ordem de devolução referenciando a NF original e informa o cliente para emitir a NF de devolução.",
+              "dores": 0,
+              "confirmada": true,
+              "critica": "",
+              "medidas": ""
+            }
+          ]
+        },
+        {
+          "id": "rec",
+          "nome": "2 · Coleta & recebimento",
+          "cor": "#7A5AF8",
+          "etapas": [
+            {
+              "id": "L1",
+              "titulo": "Agenda coleta com a transportadora",
+              "col": 0,
+              "papel": "Analista de Logística Reversa",
+              "sistemas": [
+                "Portal da transportadora",
+                "E-mail"
+              ],
+              "frequencia": "Diário",
+              "descricao": "Com a NF de devolução emitida, a Logística agenda a coleta no portal da transportadora.",
+              "dores": 1,
+              "confirmada": true,
+              "critica": "",
+              "medidas": ""
+            },
+            {
+              "id": "L2",
+              "titulo": "Coleta e transporta até o CD",
+              "col": 1,
+              "papel": "Transportadora",
+              "sistemas": [],
+              "frequencia": "Sob demanda",
+              "descricao": "Transportadora coleta no cliente e entrega no CD Jacarandá.",
+              "dores": 0,
+              "confirmada": false,
+              "critica": "",
+              "medidas": ""
+            },
+            {
+              "id": "L3",
+              "titulo": "Confere físico × NF de devolução",
+              "col": 2,
+              "papel": "Analista de Logística Reversa",
+              "sistemas": [
+                "Planilha de controle de devoluções",
+                "ERP"
+              ],
+              "frequencia": "Diário",
+              "descricao": "Conferência item a item. Divergências são registradas na planilha e comunicadas ao Atendimento.",
+              "dores": 2,
+              "confirmada": true,
+              "critica": "sim",
+              "medidas": "execução: 25 min por recebimento (estimado) · espera: não sabemos · volume: ~45 recebimentos/dia (medido)"
+            },
+            {
+              "id": "L4",
+              "titulo": "Classifica o destino do produto",
+              "col": 3,
+              "papel": "Analista de Logística Reversa",
+              "sistemas": [
+                "Planilha de controle de devoluções"
+              ],
+              "frequencia": "Diário",
+              "descricao": "Define se o produto volta ao estoque, vai para avaria ou descarte, conforme validade e condição da embalagem.",
+              "dores": 0,
+              "confirmada": true,
+              "critica": "",
+              "medidas": ""
+            },
+            {
+              "id": "L5",
+              "titulo": "Entrada da devolução no estoque",
+              "col": 4,
+              "papel": "ERP",
+              "sistemas": [
+                "ERP"
+              ],
+              "frequencia": "Diário",
+              "descricao": "Logística lança a entrada no ERP no depósito correspondente ao destino. A entrada libera a etapa fiscal.",
+              "dores": 0,
+              "confirmada": true,
+              "critica": "",
+              "medidas": ""
+            }
+          ]
+        },
+        {
+          "id": "fin",
+          "nome": "3 · Fiscal & crédito ao cliente",
+          "cor": "#2FA36B",
+          "etapas": [
+            {
+              "id": "F1",
+              "titulo": "Valida a NF de devolução do cliente",
+              "col": 0,
+              "papel": "Analista Fiscal",
+              "sistemas": [
+                "ERP"
+              ],
+              "frequencia": "Diário",
+              "descricao": "Confere CFOP, impostos e referência à NF original. NF incorreta é recusada e o cliente precisa emitir outra.",
+              "dores": 1,
+              "confirmada": true,
+              "critica": "",
+              "medidas": ""
+            },
+            {
+              "id": "F2",
+              "titulo": "Escritura a NF",
+              "col": 1,
+              "papel": "Analista Fiscal",
+              "sistemas": [
+                "ERP"
+              ],
+              "frequencia": "Diário",
+              "descricao": "Escrituração da NF de entrada no ERP.",
+              "dores": 0,
+              "confirmada": true,
+              "critica": "",
+              "medidas": ""
+            },
+            {
+              "id": "F3",
+              "titulo": "Gera notas de crédito em lote",
+              "col": 2,
+              "papel": "Analista de Crédito & Cobrança",
+              "sistemas": [
+                "ERP",
+                "Planilha de controle de devoluções"
+              ],
+              "frequencia": "Semanal",
+              "descricao": "Às quintas, o Crédito recebe a planilha de devoluções aptas (entrada + NF escriturada) e gera as notas de crédito em lote.",
+              "dores": 2,
+              "confirmada": true,
+              "critica": "sim",
+              "medidas": "execução: 1 dia por semana (estimado) · espera: Até 7 dias, pelo lote semanal (medido) · volume: ~330 notas por lote (medido)"
+            },
+            {
+              "id": "F4",
+              "titulo": "Compensa crédito em títulos em aberto",
+              "col": 3,
+              "papel": "Analista de Crédito & Cobrança",
+              "sistemas": [
+                "ERP"
+              ],
+              "frequencia": "Semanal",
+              "descricao": "Compensa a nota de crédito nos títulos do cliente; se não houver, programa reembolso.",
+              "dores": 1,
+              "confirmada": true,
+              "critica": "",
+              "medidas": ""
+            },
+            {
+              "id": "F5",
+              "titulo": "Publica indicadores de devolução",
+              "col": 4,
+              "papel": "Analista de Crédito & Cobrança",
+              "sistemas": [
+                "Painel de Devoluções"
+              ],
+              "frequencia": "Mensal",
+              "descricao": "Relatório mensal por motivo, cliente e SKU, usado pelos KAMs e por Qualidade.",
+              "dores": 0,
+              "confirmada": false,
+              "critica": "",
+              "medidas": ""
+            }
+          ]
+        }
+      ]
+    },
+    "registros": [
+      {
+        "id": "DOR-01",
+        "texto": "Canais sem padrão: 30% chegam sem NF original anexada",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [
+          "OBJ-01"
+        ],
+        "papel": "Analista de Atendimento",
+        "causa": "Cada canal pede documentos diferentes; não há lista única",
+        "quanto": "3 em 10 pedidos voltam para o cliente",
+        "impacto": "alto",
+        "asis": [
+          "S1"
+        ],
+        "frequencia": "Diário",
+        "titulo": "Pedidos chegam incompletos",
+        "urgencia": "medio",
+        "onda": "agora",
+        "ordem": 4,
+        "racional": "Pedido incompleto atrasa tudo o que vem depois. O formulário único resolve na origem.",
+        "beneficio": "3 em cada 10 pedidos deixam de voltar ao cliente."
+      },
+      {
+        "id": "DOR-02",
+        "texto": "Consulta da NF original exige trocar de sistema (CRM → ERP)",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "papel": "Analista de Atendimento",
+        "asis": [
+          "S2"
+        ],
+        "frequencia": "Diário",
+        "titulo": "NF original fica em outro sistema",
+        "impacto": "baixo",
+        "urgencia": "baixo",
+        "onda": "depois",
+        "racional": "Incomoda, mas não para o processo. Rever junto com a leitura diária do ERP.",
+        "beneficio": "Consulta sem trocar de tela."
+      },
+      {
+        "id": "DOR-03",
+        "texto": "Aprovação por e-mail sem histórico de devoluções do cliente",
+        "fonte": "AS-IS v2",
+        "estado": "confirmado",
+        "vinculos": [
+          "OBJ-01"
+        ],
+        "papel": "KAM",
+        "causa": "O histórico fica no CRM, e o KAM aprova pelo e-mail",
+        "impacto": "alto",
+        "asis": [
+          "S3"
+        ],
+        "frequencia": "Sob demanda",
+        "titulo": "KAM aprova sem ver o histórico",
+        "urgencia": "alto",
+        "onda": "agora",
+        "ordem": 2,
+        "racional": "Toda devolução passa por aqui. Sem histórico, o KAM decide no escuro ou pede mais dados.",
+        "beneficio": "Decisão no mesmo dia e com critério."
+      },
+      {
+        "id": "DOR-04",
+        "texto": "E-mails se perdem — Atendimento cobra o KAM 2× em média",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "papel": "KAM",
+        "impacto": "medio",
+        "asis": [
+          "S3"
+        ],
+        "frequencia": "Sob demanda",
+        "titulo": "Aprovações se perdem no e-mail",
+        "urgencia": "medio",
+        "onda": "depois",
+        "racional": "Deve desaparecer com a fila única. Medir depois do MVP, antes de investir em algo só para isso.",
+        "beneficio": "Fim das cobranças repetidas ao KAM."
+      },
+      {
+        "id": "DOR-05",
+        "texto": "Agendamento manual; coleta leva em média 6 dias",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "papel": "Analista de Logística Reversa",
+        "impacto": "medio",
+        "asis": [
+          "L1"
+        ],
+        "frequencia": "Diário",
+        "titulo": "Coleta é agendada à mão",
+        "urgencia": "medio",
+        "onda": "depois",
+        "racional": "Depende do portal da transportadora.",
+        "beneficio": "Coleta agendada sem troca de e-mails."
+      },
+      {
+        "id": "DOR-06",
+        "texto": "14% das devoluções com divergência de quantidade ou SKU",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [
+          "OBJ-01"
+        ],
+        "papel": "Analista de Logística Reversa",
+        "causa": "O cliente emite a NF antes de separar o produto",
+        "quanto": "14% dos recebimentos; ~1 h de retrabalho em cada",
+        "impacto": "alto",
+        "asis": [
+          "L3"
+        ],
+        "frequencia": "Diário",
+        "titulo": "Quantidade ou SKU não confere",
+        "urgencia": "baixo",
+        "onda": "depois",
+        "racional": "Importante, mas exige leitor e mudança física no CD. Fica para depois de comprovar a fila.",
+        "beneficio": "Cerca de 1 hora de retrabalho evitada por divergência."
+      },
+      {
+        "id": "DOR-07",
+        "texto": "Divergência comunicada por e-mail, sem prazo de resposta",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "papel": "Analista de Logística Reversa",
+        "impacto": "medio",
+        "asis": [
+          "L3"
+        ],
+        "frequencia": "Diário",
+        "titulo": "Divergência fica sem prazo de resposta",
+        "urgencia": "baixo",
+        "onda": "depois",
+        "racional": "Depende de as áreas combinarem um prazo. O caso único facilita, mas não resolve sozinho.",
+        "beneficio": "Divergências tratadas com prazo e responsável."
+      },
+      {
+        "id": "DOR-08",
+        "texto": "9% das NFs recusadas por CFOP incorreto",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "papel": "Analista Fiscal",
+        "impacto": "medio",
+        "asis": [
+          "F1"
+        ],
+        "frequencia": "Diário",
+        "titulo": "NF recusada por CFOP incorreto",
+        "urgencia": "baixo",
+        "onda": "fora",
+        "racional": "É tratada pelo projeto fiscal em andamento.",
+        "beneficio": "Capturado no projeto fiscal."
+      },
+      {
+        "id": "DOR-09",
+        "texto": "Lote semanal adiciona até 7 dias ao lead time",
+        "fonte": "AS-IS v2",
+        "estado": "confirmado",
+        "vinculos": [
+          "OBJ-01"
+        ],
+        "papel": "Analista de Crédito & Cobrança",
+        "causa": "A lista de aptas é montada à mão, uma vez por semana",
+        "impacto": "alto",
+        "asis": [
+          "F3"
+        ],
+        "frequencia": "Semanal",
+        "titulo": "Crédito espera o lote semanal",
+        "urgencia": "alto",
+        "onda": "agora",
+        "ordem": 1,
+        "racional": "É a maior espera isolada do processo e depende só de uma lista montada à mão. Resolver não exige mudar o ERP.",
+        "beneficio": "Até 7 dias a menos no prazo de crédito."
+      },
+      {
+        "id": "DOR-11",
+        "texto": "Cliente com vários CNPJs exige compensação manual título a título",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "papel": "Analista de Crédito & Cobrança",
+        "asis": [
+          "F4"
+        ],
+        "frequencia": "Semanal",
+        "titulo": "Compensação manual com vários CNPJs",
+        "impacto": "baixo",
+        "urgencia": "baixo",
+        "onda": "fora",
+        "racional": "Exige mudança no ERP, fora do alcance desta solução.",
+        "beneficio": "Reavaliar com o time do ERP."
+      },
+      {
+        "id": "DOR-12",
+        "texto": "Não tem visão do status nas outras áreas — precisa perguntar por e-mail",
+        "fonte": "AS-IS v2",
+        "estado": "confirmado",
+        "vinculos": [
+          "OBJ-02"
+        ],
+        "papel": "Analista de Atendimento",
+        "impacto": "alto",
+        "titulo": "Atendimento não vê o status da devolução",
+        "urgencia": "medio",
+        "onda": "agora",
+        "ordem": 3,
+        "racional": "Gera as ligações de status, e a solução nasce naturalmente do registro único.",
+        "beneficio": "Menos 1,4 ligação por devolução.",
+        "asis": [],
+        "fixos": [
+          "urgencia"
+        ],
+        "observacoes": [
+          {
+            "data": "18/12/2026",
+            "quem": "Atendimento (fictício)",
+            "texto": "Incomoda todo dia, mas o prazo do crédito vem antes.",
+            "nova": false,
+            "mudou": [
+              {
+                "campo": "urgencia",
+                "de": "alto",
+                "para": "medio"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "PER-01",
+        "papel": "Analista de Atendimento",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "hoje": "Primeiro contato do cliente. Registra o caso, cobra documentação e responde dúvidas de status.",
+        "quantos": "8 pessoas",
+        "impacto": "alto",
+        "depois": "Registra uma vez e responde o status na hora.",
+        "preparo": "Treino de 1 hora e guia rápido"
+      },
+      {
+        "id": "PER-02",
+        "papel": "KAM",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "hoje": "Dono da relação comercial. Aprova devoluções e negocia exceções com o cliente.",
+        "quantos": "15 pessoas",
+        "impacto": "medio",
+        "depois": "Decide na fila, com o histórico do cliente.",
+        "preparo": "Combinar o prazo de resposta"
+      },
+      {
+        "id": "PER-03",
+        "papel": "Analista de Logística Reversa",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "hoje": "Agenda coletas, confere o físico no CD e lança a entrada no ERP.",
+        "quantos": "4 pessoas",
+        "impacto": "baixo",
+        "depois": "Registra a conferência no caso.",
+        "preparo": "Orientação no turno"
+      },
+      {
+        "id": "PER-04",
+        "papel": "Analista Fiscal",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "hoje": "Valida e escritura a NF de devolução emitida pelo cliente.",
+        "quantos": "3 pessoas"
+      },
+      {
+        "id": "PER-05",
+        "papel": "Analista de Crédito & Cobrança",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "hoje": "Gera a nota de crédito e compensa nos títulos em aberto do cliente.",
+        "quantos": "5 pessoas",
+        "impacto": "alto",
+        "depois": "Trata exceções; a lista chega pronta.",
+        "preparo": "Rodar em paralelo por 2 semanas"
+      },
+      {
+        "id": "D-01",
+        "titulo": "ERP",
+        "texto": "Ordens de devolução, entrada de mercadoria, fiscal e notas de crédito.",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [
+          "RF-03"
+        ],
+        "tipo": "ERP",
+        "manual": false,
+        "dono": "TI ERP",
+        "atualizacao": "Tempo real",
+        "campos": [
+          "Ordens de devolução",
+          "Entradas no estoque",
+          "Notas fiscais",
+          "Títulos do cliente"
+        ],
+        "onde": "ERP corporativo",
+        "precisa": "Entrada no estoque e NF escriturada, todo dia",
+        "tratamento": "Leitura diária, sem gravar no ERP.",
+        "destino": "integrar",
+        "qualidade": "Total de casos lidos igual ao do ERP"
+      },
+      {
+        "id": "D-02",
+        "titulo": "CRM de Atendimento",
+        "texto": "Casos de atendimento ao cliente.",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [
+          "RF-01",
+          "RF-02",
+          "RF-04"
+        ],
+        "tipo": "CRM",
+        "manual": false,
+        "dono": "Customer Service",
+        "atualizacao": "Tempo real",
+        "campos": [
+          "Casos tipo Devolução"
+        ],
+        "onde": "CRM",
+        "precisa": "Caso, motivo, decisão e histórico do cliente",
+        "tratamento": "Passa a ser o registro único da devolução.",
+        "destino": "estruturar",
+        "qualidade": "Nenhum caso sem NF"
+      },
+      {
+        "id": "DOR-16",
+        "texto": "Versões conflitantes e edição simultânea",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "papel": "Planilha de controle de devoluções",
+        "impacto": "medio",
+        "titulo": "Planilha tem versões conflitantes",
+        "urgencia": "baixo",
+        "onda": "depois",
+        "racional": "A planilha deixa de ser usada quando o MVP se confirmar.",
+        "beneficio": "Uma só versão da situação de cada devolução."
+      },
+      {
+        "id": "D-03",
+        "titulo": "Planilha de controle de devoluções",
+        "texto": "Controle paralelo de divergências e devoluções aptas ao crédito.",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [
+          "RF-03"
+        ],
+        "tipo": "Planilha compartilhada",
+        "manual": true,
+        "dono": "Logística Reversa",
+        "atualizacao": "Manual, diária",
+        "campos": [
+          "Divergências",
+          "Aptas para crédito"
+        ],
+        "onde": "Pasta compartilhada",
+        "precisa": "Situação de cada devolução e divergências",
+        "tratamento": "Migrar os casos abertos e congelar a planilha após 2 semanas em paralelo.",
+        "destino": "aposentar",
+        "qualidade": "Comparar a planilha com a fila todo dia"
+      },
+      {
+        "id": "D-04",
+        "titulo": "Painel de Devoluções",
+        "texto": "Indicadores mensais de devolução.",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "tipo": "BI",
+        "manual": false,
+        "dono": "Crédito & Cobrança",
+        "atualizacao": "Mensal",
+        "campos": [
+          "Motivo",
+          "Cliente",
+          "SKU",
+          "Lead time"
+        ],
+        "onde": "BI"
+      },
+      {
+        "id": "D-05",
+        "titulo": "E-mail",
+        "texto": "Aprovações e comunicação entre áreas.",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [
+          "RF-02"
+        ],
+        "tipo": "Comunicação",
+        "manual": true,
+        "dono": "Cada área",
+        "atualizacao": "—",
+        "campos": [],
+        "onde": "Caixas individuais",
+        "precisa": "Só o aviso de que há caso para decidir",
+        "tratamento": "A decisão deixa de ser por e-mail.",
+        "destino": "aposentar",
+        "qualidade": "Nenhuma decisão sem registro"
+      },
+      {
+        "id": "D-06",
+        "titulo": "Portal da transportadora",
+        "texto": "Agendamento de coletas.",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "tipo": "Portal externo",
+        "manual": false,
+        "dono": "Transportadora",
+        "atualizacao": "Tempo real",
+        "campos": [],
+        "onde": "Portal externo"
+      },
+      {
+        "id": "RN-01",
+        "titulo": "Prazo para solicitar devolução",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "hoje": "A solicitação deve ocorrer em até 30 dias da emissão da NF original.",
+        "formula": "data_solicitação − data_emissão_NF ≤ 30 dias",
+        "dono": "Comercial"
+      },
+      {
+        "id": "RN-02",
+        "titulo": "Documentação obrigatória",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "hoje": "NF original, motivo e fotos (quando avaria).",
+        "formula": "",
+        "dono": "Customer Service"
+      },
+      {
+        "id": "RN-03",
+        "titulo": "Alçada de aprovação",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [
+          "RF-02"
+        ],
+        "hoje": "KAM aprova até R$ 30 mil; acima, Gerente Comercial.",
+        "formula": "valor ≤ 30.000 → KAM\nvalor > 30.000 → KAM + Gerente Comercial",
+        "dono": "Comercial",
+        "tratamento": "manter",
+        "exemplo": "R$ 30.000 o KAM decide; R$ 30.001 segue ao Gerente."
+      },
+      {
+        "id": "RN-04",
+        "titulo": "Tolerância de divergência",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "hoje": "Divergência acima de 2% do valor da NF bloqueia o crédito até acordo com o cliente.",
+        "formula": "|valor_físico − valor_NF| ÷ valor_NF > 2% → bloquear",
+        "dono": "Logística + Crédito"
+      },
+      {
+        "id": "RN-05",
+        "titulo": "Destino do produto devolvido",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "hoje": "Validade ≥ 60% e embalagem íntegra → estoque; avaria → depósito de avaria; demais → descarte.",
+        "formula": "",
+        "dono": "Logística / Qualidade"
+      },
+      {
+        "id": "RN-06",
+        "titulo": "CFOP da NF de devolução",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "hoje": "CFOP deve corresponder à operação original (ex.: 5.202 / 6.202).",
+        "formula": "",
+        "dono": "Fiscal"
+      },
+      {
+        "id": "RN-51",
+        "titulo": "Devolução apta para crédito",
+        "fonte": "AS-IS v2",
+        "estado": "pendente",
+        "vinculos": [],
+        "hoje": "Somente com entrada no estoque no ERP e NF escriturada.",
+        "formula": "apta = entrada ok ∧ NF escriturada ∧ sem bloqueio RN04",
+        "dono": "Crédito"
+      },
+      {
+        "estado": "confirmado",
+        "vinculos": [],
+        "id": "OBJ-01",
+        "titulo": "Creditar o cliente mais rápido",
+        "indicador": "Dias entre a solicitação e o crédito",
+        "hoje": "24 dias",
+        "meta": "10 dias",
+        "fonte": "AS-IS v2"
+      },
+      {
+        "estado": "confirmado",
+        "vinculos": [],
+        "id": "OBJ-02",
+        "titulo": "Dar visibilidade do status",
+        "indicador": "Ligações de status por devolução",
+        "hoje": "1,9",
+        "meta": "0,5",
+        "fonte": "AS-IS v2"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "OBJ-01"
+        ],
+        "id": "BM-01",
+        "titulo": "Módulos de devolução de CRM",
+        "tipo": "mercado",
+        "status": "pendente",
+        "cobre": "Registro e aprovação em um só caso.",
+        "lacuna": "Integração com a baixa fiscal a confirmar.",
+        "proxima_acao": "Pedir demonstração",
+        "dono": "PM"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "OBJ-02"
+        ],
+        "id": "BM-02",
+        "titulo": "Fila de casos global",
+        "tipo": "global",
+        "status": "consultado",
+        "cobre": "Status ponta a ponta.",
+        "lacuna": "Não trata as alçadas locais.",
+        "proxima_acao": "Avaliar extensão",
+        "dono": "TI global"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [],
+        "id": "ALT-01",
+        "titulo": "Não investir",
+        "decisao": "descartada",
+        "atende": {
+          "DOR-09": "nao",
+          "DOR-03": "nao",
+          "DOR-12": "nao",
+          "DOR-01": "nao"
+        },
+        "contras": "O prazo de 24 dias continua.",
+        "motivo": "O tema é o mais citado pelos clientes."
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [],
+        "id": "ALT-02",
+        "titulo": "Ajustar só o processo",
+        "decisao": "descartada",
+        "atende": {
+          "DOR-09": "parcial",
+          "DOR-03": "nao",
+          "DOR-12": "nao",
+          "DOR-01": "parcial"
+        },
+        "pros": "Rápido e sem sistema.",
+        "contras": "Não dá visibilidade.",
+        "motivo": "Resolve só parte do prazo."
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [],
+        "id": "ALT-03",
+        "titulo": "Fila única sobre o CRM atual",
+        "decisao": "escolhida",
+        "atende": {
+          "DOR-09": "sim",
+          "DOR-03": "sim",
+          "DOR-12": "sim",
+          "DOR-01": "sim"
+        },
+        "pros": "Reaproveita o CRM e cobre as quatro dores.",
+        "risco": "Leitura diária do ERP a confirmar.",
+        "motivo": "Maior cobertura com reaproveitamento.",
+        "muda_decisao": "O ERP não permitir a leitura diária."
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "DOR-01",
+          "OBJ-01",
+          "R1"
+        ],
+        "id": "RF-01",
+        "titulo": "Registrar a devolução em formulário único",
+        "persona": "Atendimento",
+        "moscow": "must",
+        "racional": "Sem pedido completo, a aprovação e o crédito param.",
+        "entrada": "Cliente, NF, motivo e valor",
+        "saida": "Caso completo",
+        "excecao": "Sem NF, o caso não avança",
+        "validador": "Atendimento"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "DOR-03",
+          "OBJ-01",
+          "R1"
+        ],
+        "id": "RF-02",
+        "titulo": "Aprovar vendo o histórico do cliente",
+        "persona": "KAM",
+        "moscow": "must",
+        "racional": "Ataca a segunda maior espera e melhora a decisão.",
+        "entrada": "Caso e histórico",
+        "saida": "Decisão com motivo",
+        "excecao": "Acima da alçada, segue ao Gerente Comercial",
+        "validador": "KAM"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "DOR-09",
+          "OBJ-01",
+          "R0",
+          "R1"
+        ],
+        "id": "RF-03",
+        "titulo": "Liberar o crédito todo dia",
+        "persona": "Crédito & Cobrança",
+        "moscow": "must",
+        "racional": "É a dor número 1: elimina a espera do lote semanal.",
+        "entrada": "Casos com entrada e NF escriturada",
+        "saida": "Lista diária de aptas",
+        "excecao": "Caso com divergência fica retido",
+        "validador": "Crédito & Cobrança"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "DOR-12",
+          "OBJ-02",
+          "R1"
+        ],
+        "id": "RF-04",
+        "titulo": "Acompanhar o status de ponta a ponta",
+        "persona": "Atendimento",
+        "moscow": "should",
+        "racional": "Reduz ligações. Na POC, dá para consultar a planilha.",
+        "saida": "Status, prazo e responsável",
+        "validador": "Atendimento",
+        "fixos": [
+          "moscow"
+        ],
+        "observacoes": [
+          {
+            "data": "18/12/2026",
+            "quem": "Customer Service (fictício)",
+            "texto": "Na POC, consultar a planilha basta. Entra no MVP.",
+            "nova": false,
+            "mudou": [
+              {
+                "campo": "moscow",
+                "de": "must",
+                "para": "should"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "DOR-09",
+          "OBJ-01",
+          "R2"
+        ],
+        "id": "RF-05",
+        "titulo": "Simular o efeito da frequência de crédito",
+        "persona": "Finanças",
+        "moscow": "could",
+        "racional": "Ajuda a decidir a rotina, mas não muda a operação.",
+        "validador": "Finanças"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "DOR-06"
+        ],
+        "id": "RF-06",
+        "titulo": "Conferir o físico com leitor",
+        "persona": "Logística",
+        "moscow": "wont",
+        "racional": "Exige equipamento no CD. Reavaliar depois da R2."
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "RF-02"
+        ],
+        "id": "RNF-01",
+        "titulo": "Cada papel só decide o que lhe cabe",
+        "categoria": "Acesso",
+        "moscow": "must",
+        "racional": "A alçada é regra financeira.",
+        "verificar": "Tentar aprovar acima da alçada com o perfil KAM"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "RF-03"
+        ],
+        "id": "RNF-02",
+        "titulo": "Lista de aptas pronta até as 8h",
+        "categoria": "Disponibilidade",
+        "moscow": "should",
+        "racional": "O lote de crédito começa de manhã.",
+        "verificar": "Conferir o horário por 10 dias úteis"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "RF-01"
+        ],
+        "id": "CA-01",
+        "dado": "um pedido sem NF",
+        "quando": "o Atendimento tenta registrar",
+        "entao": "o caso não é criado e a tela diz o que falta",
+        "validador": "Atendimento"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "RF-02"
+        ],
+        "id": "CA-02",
+        "dado": "um caso de R$ 30.001 e o perfil KAM",
+        "quando": "o KAM decide",
+        "entao": "o caso segue para o Gerente Comercial, com o motivo",
+        "validador": "KAM"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "RF-03"
+        ],
+        "id": "CA-03",
+        "dado": "um caso com entrada e NF escriturada",
+        "quando": "a lista do dia é gerada",
+        "entao": "o caso aparece como apto no mesmo dia",
+        "validador": "Crédito & Cobrança"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "RF-04"
+        ],
+        "id": "CA-04",
+        "dado": "um caso aprovado",
+        "quando": "o Atendimento abre o caso",
+        "entao": "vê a etapa, o responsável e há quantos dias está parado",
+        "validador": "Atendimento"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "RF-05"
+        ],
+        "id": "CA-05",
+        "dado": "crédito a cada 7 dias",
+        "quando": "a frequência muda para 1 dia",
+        "entao": "o prazo médio cai 3 dias, com o cálculo na tela",
+        "validador": "Finanças"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "DOR-01",
+          "RF-01"
+        ],
+        "id": "TB-01",
+        "ordem": 1,
+        "titulo": "Registra o pedido completo",
+        "papel": "Analista de Atendimento",
+        "mudanca": "alterada",
+        "asis": [
+          "S1",
+          "S2"
+        ],
+        "depois": "Um formulário único confere NF, prazo e fotos na hora.",
+        "saida": "Caso completo",
+        "excecao": "Sem NF, não avança"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "DOR-03",
+          "RF-02"
+        ],
+        "id": "TB-02",
+        "ordem": 2,
+        "titulo": "Decide com o histórico à vista",
+        "papel": "KAM",
+        "mudanca": "alterada",
+        "asis": [
+          "S3"
+        ],
+        "depois": "A decisão sai do e-mail e fica registrada no caso, com motivo.",
+        "saida": "Decisão registrada"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "DOR-03",
+          "RF-02"
+        ],
+        "id": "TB-03",
+        "ordem": 3,
+        "titulo": "Decide os casos acima da alçada",
+        "papel": "Gerente Comercial",
+        "mudanca": "alterada",
+        "asis": [
+          "S4"
+        ],
+        "depois": "Recebe na mesma fila, sem consolidação semanal."
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [],
+        "id": "TB-04",
+        "ordem": 4,
+        "titulo": "Confere o físico e registra no caso",
+        "papel": "Analista de Logística Reversa",
+        "mudanca": "mantida",
+        "asis": [
+          "L3"
+        ],
+        "depois": "A conferência não muda; o resultado passa a ficar no caso."
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "DOR-09",
+          "RF-03"
+        ],
+        "id": "TB-05",
+        "ordem": 5,
+        "titulo": "Monta a lista diária de aptas",
+        "papel": "Solução",
+        "mudanca": "automatizada",
+        "asis": [
+          "F3"
+        ],
+        "depois": "A lista sai todo dia, a partir da entrada e da NF escriturada."
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "DOR-09",
+          "RF-03"
+        ],
+        "id": "TB-06",
+        "ordem": 6,
+        "titulo": "Libera o crédito do dia",
+        "papel": "Analista de Crédito & Cobrança",
+        "mudanca": "alterada",
+        "asis": [
+          "F3"
+        ],
+        "depois": "Revisa exceções em vez de montar planilha."
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "DOR-12",
+          "RF-04"
+        ],
+        "id": "TB-07",
+        "ordem": 7,
+        "titulo": "Informa o status ao cliente",
+        "papel": "Analista de Atendimento",
+        "mudanca": "nova",
+        "depois": "Consulta etapa, responsável e prazo em uma tela."
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [],
+        "id": "PER-06",
+        "papel": "Gerente Comercial",
+        "impacto": "baixo",
+        "hoje": "Aprova uma vez por semana, por e-mail.",
+        "depois": "Aprova na fila, quando o caso chega.",
+        "preparo": "Confirmar a alçada"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "RF-03"
+        ],
+        "id": "RN-07",
+        "tratamento": "alterar",
+        "texto": "Avaliada todo dia, e não mais uma vez por semana.",
+        "exemplo": "Entrada na segunda e NF na terça: apta na terça."
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "RF-05"
+        ],
+        "id": "RN-08",
+        "titulo": "Espera média pelo lote",
+        "tratamento": "nova",
+        "hoje": "Não é medida.",
+        "formula": "espera média = (intervalo entre lotes − 1) ÷ 2",
+        "exemplo": "Lote a cada 7 dias: (7 − 1) ÷ 2 = 3 dias",
+        "dono": "Finanças"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [],
+        "id": "R0",
+        "tipo": "poc",
+        "titulo": "Lista diária de aptas em planilha",
+        "objetivo": "Provar que liberar todo dia reduz o prazo",
+        "hipotese": "A lista diária elimina a espera do lote, sem efeito fiscal",
+        "publico": "1 analista de Crédito e 30 devoluções",
+        "testar": "Extração manual do ERP por 2 semanas, comparada ao lote semanal",
+        "sucesso": "Queda de ao menos 3 dias no prazo médio",
+        "avancar": "Fiscal e Crédito confirmam que não houve erro de liberação",
+        "valor": "Crédito mais rápido já nas 30 devoluções",
+        "riscos": [
+          "Extração manual consome tempo do analista"
+        ]
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [],
+        "id": "R1",
+        "tipo": "mvp",
+        "titulo": "Fila única com um canal",
+        "objetivo": "Registrar, aprovar e liberar em um só lugar",
+        "publico": "Atendimento, KAM e Crédito de uma regional",
+        "testar": "4 semanas em paralelo com a planilha",
+        "sucesso": "80% dos casos decididos em 1 dia",
+        "avancar": "Prazo médio abaixo de 14 dias e planilha sem uso",
+        "valor": "Menos espera e menos ligações",
+        "dependencias": [
+          "Leitura diária do ERP"
+        ]
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [],
+        "id": "R2",
+        "tipo": "release",
+        "titulo": "Todas as regionais e simulação",
+        "objetivo": "Escalar e ajustar a rotina com dados",
+        "publico": "Todas as regionais",
+        "testar": "Entrada por regional, com medição antes e depois",
+        "sucesso": "Prazo médio de 10 dias",
+        "avancar": "Meta mantida por 3 meses",
+        "valor": "Meta de 10 dias em todo o volume"
+      },
+      {
+        "estado": "confirmado",
+        "vinculos": [
+          "DOR-09",
+          "R1"
+        ],
+        "id": "BEN-01",
+        "titulo": "Horas liberadas na montagem da lista",
+        "base": "montagem da lista de aptas",
+        "unidade": "h",
+        "anos": [
+          90,
+          180,
+          180,
+          180,
+          180
+        ],
+        "formula": "15 h por mês × meses em uso",
+        "premissas": "Uso a partir do 7º mês do ano 1",
+        "fonte": "Estimativa fictícia"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "DOR-12",
+          "R1"
+        ],
+        "id": "BEN-02",
+        "titulo": "Ligações de status evitadas",
+        "base": "ligações de status",
+        "unidade": "ligações",
+        "formula": "1,4 × devoluções por mês",
+        "premissas": "Medir após o MVP"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "CA-01"
+        ],
+        "id": "PT-01",
+        "titulo": "Pedido incompleto",
+        "roteiro": "Na aba Registrar, deixe a NF vazia e registre",
+        "esperado": "Aviso do que falta; nenhum caso criado"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "CA-02"
+        ],
+        "id": "PT-02",
+        "titulo": "Acima da alçada",
+        "roteiro": "Como KAM, abra a D-104 e aprove com motivo",
+        "esperado": "O caso segue para o Gerente Comercial"
+      },
+      {
+        "estado": "pendente",
+        "vinculos": [
+          "CA-03"
+        ],
+        "id": "PT-03",
+        "titulo": "Apta no mesmo dia",
+        "roteiro": "Com o perfil Crédito, abra Crédito do dia e libere a D-102",
+        "esperado": "O caso vira creditado e os indicadores mudam"
+      }
+    ],
+    "decisoes": [
+      {
+        "texto": "Começar por prazo de crédito e aprovação",
+        "quem": "Gerente de Customer Service (fictício)",
+        "data": "15/12/2026"
+      }
+    ],
+    "pendencias": [
+      {
+        "id": "Q-01",
+        "texto": "O Gerente Comercial aprova todas acima de R$ 30 mil ou só as de clientes recorrentes?",
+        "dono": "Gerente Comercial",
+        "bloqueia": true
+      },
+      {
+        "id": "Q-02",
+        "texto": "É possível gerar crédito diariamente sem impacto fiscal?",
+        "dono": "Analista Fiscal",
+        "bloqueia": true
+      },
+      {
+        "dono": "TI ERP",
+        "bloqueia": true,
+        "texto": "O ERP permite leitura diária das entradas?",
+        "id": "Q-03"
+      }
+    ],
+    "historico": [
+      {
+        "texto": "\"Lista de aptas montada manualmente cruzando planilha e ERP\" unido a DOR-09"
+      },
+      {
+        "texto": "\"Recebe a lista de devoluções aptas por planilha\" unido a DOR-09"
+      },
+      {
+        "texto": "\"Recebe pedidos de aprovação por e-mail sem histórico do cliente\" unido a DOR-03"
+      },
+      {
+        "texto": "\"Sem integração com o ERP: status da devolução não aparece no caso\" unido a DOR-12"
+      },
+      {
+        "revisao": "r01",
+        "texto": "Exemplo fictício completo"
+      },
+      {
+        "revisao": "r02",
+        "texto": "Protótipo p01"
+      },
+      {
+        "revisao": "r03",
+        "texto": "Conversa com o negócio: DOR-12, RF-04"
+      }
+    ],
+    "prototipo": {
+      "arquivo": "Protótipo Devoluções Quaresmeira p01.html",
+      "versao": "p01",
+      "origem": "agente",
+      "nao_citados": []
+    }
+  },
+  "prototipo": "<!DOCTYPE html>\n<html lang=\"pt-BR\"><head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Protótipo</title>\n<style>\n:root{--teal:#00A6A6;--teal-ink:#007C7C;--soft:#E3F1F1;--orange:#F4A641;--green:#2FA36B;--red:#D85C5C;--blue:#3B7DD8;--purple:#7A5AF8;--ink:#242424;--muted:#616161;--line:#E0E0E0;--sh:0 2px 4px rgba(0,0,0,.12),0 0 2px rgba(0,0,0,.1)}\n*{box-sizing:border-box}\nbody{margin:0;font:15px/1.5 \"Segoe UI Variable Text\",\"Segoe UI\",system-ui,Arial,sans-serif;background:#F5F5F5;color:var(--ink)}\nheader{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}\n.barra{display:flex;align-items:center;gap:14px;padding:0 20px;min-height:52px;flex-wrap:wrap}\n.marca{font-weight:600}\nnav{display:flex;gap:2px;flex:1;overflow-x:auto}\nnav button{border:0;background:none;font:inherit;padding:14px 12px;cursor:pointer;color:#424242;white-space:nowrap;border-bottom:3px solid transparent}\nnav button:hover{background:#F5F5F5}\nnav button[aria-selected=true]{font-weight:600;color:var(--ink);border-color:var(--teal-ink)}\n.abre{background:linear-gradient(120deg,#0A3B3B,#0E5555 55%,#007C7C);color:#fff;border-radius:8px;padding:22px 26px;margin:20px 0}\n.abre h1{margin:0 0 4px;font-size:25px}.abre p{margin:0;color:#DDEDED;max-width:80ch}\n.sim{display:inline-block;background:rgba(255,255,255,.16);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;margin-bottom:8px}\nmain{max-width:1320px;margin:0 auto;padding:0 22px 60px}\n.grade{display:grid;gap:16px;margin:16px 0}\n.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g12{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}\n.cartao{background:#fff;border-radius:8px;box-shadow:var(--sh);padding:18px;margin:16px 0;min-width:0}\n.grade>.cartao{margin:0}\n.cab{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}\n.cab h2{margin:0;font-size:18px}.cab p{margin:2px 0 0;color:var(--muted);font-size:13.5px}\n.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:16px 0}\n.kpi{background:#fff;border-radius:8px;box-shadow:var(--sh);padding:14px 16px}\n.kpi small{color:var(--muted);display:block}.kpi b{font-size:24px;display:block;line-height:1.3}\n.kpi .d{font-size:13px;font-weight:600}.bom{color:#1E7A4D}.ruim{color:#A33}.neutro{color:var(--muted)}\n.rola{overflow-x:auto}\ntable{width:100%;border-collapse:collapse;font-size:13.5px}\nth{background:#242424;color:#fff;text-align:left;padding:8px 10px;font-weight:600}\ntd{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}\n.n{text-align:right;font-variant-numeric:tabular-nums}\ntr[data-acao]{cursor:pointer}tr[data-acao]:hover td{background:#F2F9F9}tr.sel td{background:var(--soft)}\n.selo{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;background:#EEF2F6;color:#4A5D6E}\n.selo.verde{background:#E3F5EC;color:#1E7A4D}.selo.laranja{background:#FFF1DA;color:#8A5600}.selo.vermelho{background:#FDE8E8;color:#A33}.selo.roxo{background:#E7E9FF;color:#4B3BC4}.selo.turquesa{background:var(--soft);color:var(--teal-ink)}\n.bt{border:1px solid #D1D1D1;background:#fff;border-radius:4px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}\n.bt:hover{border-color:var(--teal-ink);color:var(--teal-ink)}.bt.pri{background:var(--teal-ink);border-color:var(--teal-ink);color:#fff}.bt.pri:hover{background:#006363}.bt:disabled{opacity:.45;cursor:default}\n.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}\nlabel.c{display:block;font-size:13px;font-weight:600;color:#424242}\nlabel.c input:not([type=range]):not([type=checkbox]),label.c select,label.c textarea{display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #C8C8C8;border-radius:4px;font:inherit;font-weight:400;background:#fff}\nlabel.c input[type=range]{width:100%;accent-color:var(--teal-ink);margin-top:8px}\nlabel.c output{float:right;color:var(--teal-ink)}\n.lin{display:grid;grid-template-columns:minmax(90px,170px) 1fr 86px;gap:10px;align-items:center;margin:8px 0;font-size:13px}\n.trilho{position:relative;height:18px;background:#EDF1F3;border-radius:5px}.trilho i{display:block;height:100%;border-radius:5px;min-width:2px}.trilho u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#242424}\n.calc{background:#1F2A2A;color:#CFF5F3;border-radius:8px;padding:14px 16px;font:13px/1.65 Consolas,\"Courier New\",monospace;white-space:pre-wrap;overflow-wrap:anywhere}\n.calc b{color:#FFC977}\n.passos{margin:10px 0 0;padding-left:20px}.passos li{margin:4px 0}\n.nota{border-left:4px solid var(--teal);background:#EEF8F8;border-radius:6px;padding:10px 14px;margin:12px 0}\n.nota.laranja{border-color:var(--orange);background:#FFF8E8}.nota.vermelho{border-color:var(--red);background:#FDF0F0}.nota.verde{border-color:var(--green);background:#EEF8F2}\n.hist{list-style:none;margin:0;padding:0}.hist li{border-left:3px solid var(--teal);padding:4px 0 4px 12px;margin:0 0 10px}.hist small{color:var(--muted);display:block}\n.gaveta{position:fixed;top:0;right:0;bottom:0;width:520px;max-width:96vw;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.3);z-index:40;padding:20px 22px;overflow:auto}\n.fundo{position:fixed;inset:0;background:rgba(11,38,56,.35);z-index:30}\n.gaveta .x{float:right}\n.brinde{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#242424;color:#fff;border-radius:8px;padding:10px 18px;z-index:60}\n:focus-visible{outline:3px solid var(--orange);outline-offset:2px}\nsvg text{font:12px \"Segoe UI\",Arial,sans-serif;fill:#616161}\n@media(max-width:860px){.g2,.g3,.g12,.g21{grid-template-columns:minmax(0,1fr)}}\n</style></head><body>\n<header><div class=\"barra\"><span class=\"marca\" id=\"marca\"></span><nav role=\"tablist\" id=\"abas\"></nav><span id=\"perfil\"></span><button class=\"bt\" id=\"reinicio\" type=\"button\">Reiniciar</button></div></header>\n<main><section class=\"abre\"><span class=\"sim\">Protótipo · dados fictícios</span><h1 id=\"tit\"></h1><p id=\"sub\"></p></section><div id=\"tela\" role=\"tabpanel\"></div></main>\n<div id=\"extra\"></div><div id=\"brinde\" role=\"status\" aria-live=\"polite\"></div>\n<script>\n\"use strict\";\nvar UI=(function(){\n var COR=[\"#00A6A6\",\"#F4A641\",\"#3B7DD8\",\"#7A5AF8\",\"#2FA36B\",\"#D85C5C\"];\n function esc(s){return String(s==null?\"\":s).replace(/[&<>\"']/g,function(c){return {\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",'\"':\"&quot;\",\"'\":\"&#39;\"}[c]})}\n function num(v,casas){return typeof v===\"number\"&&isFinite(v)?v.toLocaleString(\"pt-BR\",{minimumFractionDigits:casas||0,maximumFractionDigits:casas||0}):\"—\"}\n function moeda(v){return typeof v===\"number\"&&isFinite(v)?v.toLocaleString(\"pt-BR\",{style:\"currency\",currency:\"BRL\",maximumFractionDigits:0}):\"—\"}\n function pct(v,casas){return typeof v===\"number\"&&isFinite(v)?num(v*100,casas==null?1:casas)+\"%\":\"—\"}\n function attrs(d){return Object.keys(d||{}).map(function(k){return \" data-\"+esc(k)+'=\"'+esc(d[k])+'\"'}).join(\"\")}\n function selo(t,tom){return '<span class=\"selo '+esc(tom||\"\")+'\">'+esc(t)+'</span>'}\n function botao(t,acao,dados,o){o=o||{};return '<button type=\"button\" class=\"bt'+(o.primario?\" pri\":\"\")+'\"'+(o.desabilitado?\" disabled\":\"\")+' data-acao=\"'+esc(acao)+'\"'+attrs(dados)+'>'+esc(t)+'</button>'}\n function painel(t,html,o){o=o||{};return '<section class=\"cartao\"><div class=\"cab\"><div><h2>'+esc(t)+'</h2>'+(o.ajuda?'<p>'+esc(o.ajuda)+'</p>':'')+'</div><div>'+(o.direita||\"\")+'</div></div>'+html+'</section>'}\n function grade(tipo,itens){return '<div class=\"grade g'+esc(tipo)+'\">'+itens.join(\"\")+'</div>'}\n function kpis(l){return '<div class=\"kpis\">'+l.map(function(k){return '<div class=\"kpi\"><small>'+esc(k.rotulo)+'</small><b>'+esc(k.valor)+'</b>'+(k.delta?'<span class=\"d '+(k.bom==null?\"neutro\":k.bom?\"bom\":\"ruim\")+'\">'+esc(k.delta)+'</span>':'')+'</div>'}).join(\"\")+'</div>'}\n function tabela(o){if(!o.linhas.length)return nota(o.vazio||\"Nenhum resultado para este filtro.\");\n  return '<div class=\"rola\"><table><thead><tr>'+o.colunas.map(function(c){return '<th'+(c.num?' class=\"n\"':'')+'>'+esc(c.nome)+'</th>'}).join(\"\")+'</tr></thead><tbody>'+o.linhas.map(function(l){var id=l[o.chave||\"id\"];\n   return '<tr'+(o.acao?' tabindex=\"0\" data-acao=\"'+esc(o.acao)+'\" data-id=\"'+esc(id)+'\"':'')+(o.selecionado!=null&&o.selecionado===id?' class=\"sel\"':'')+'>'+o.colunas.map(function(c){var v=l[c.campo];return '<td'+(c.num?' class=\"n\"':'')+'>'+(c.html?c.html(l):esc(c.fmt?c.fmt(v,l):v))+'</td>'}).join(\"\")+'</tr>'}).join(\"\")+'</tbody></table></div>'}\n function barras(l,o){o=o||{};var m=Math.max.apply(null,l.map(function(x){return Math.max(Math.abs(x.valor)||0,Math.abs(x.referencia)||0)}).concat([1e-9])),f=o.fmt||num;\n  return '<div role=\"img\" aria-label=\"'+esc(l.map(function(x){return x.nome+\": \"+f(x.valor)}).join(\"; \"))+'\">'+l.map(function(x,i){return '<div class=\"lin\"><span>'+esc(x.nome)+'</span><div class=\"trilho\"><i style=\"width:'+Math.abs(x.valor)/m*100+'%;background:'+esc(x.cor||COR[i%COR.length])+'\"></i>'+(x.referencia!=null?'<u style=\"left:'+Math.abs(x.referencia)/m*100+'%\" title=\"Referência: '+esc(f(x.referencia))+'\"></u>':'')+'</div><b class=\"n\">'+esc(f(x.valor))+'</b></div>'}).join(\"\")+(l.some(function(x){return x.referencia!=null})?'<small class=\"neutro\">Traço preto: referência</small>':'')+'</div>'}\n function linhas(o){var W=640,H=230,E=54,B=30,todos=[].concat.apply([],o.series.map(function(s){return s.valores})),mx=Math.max.apply(null,todos.concat(o.limite==null?[]:[o.limite])),mn=Math.min.apply(null,todos.concat([0]));if(mx===mn)mx=mn+1;\n  var f=o.fmt||num,X=function(i){return E+i*(W-E-14)/Math.max(1,o.rotulos.length-1)},Y=function(v){return 12+(mx-v)/(mx-mn)*(H-B-12)},g=\"\";\n  for(var i=0;i<=4;i++){var v=mn+(mx-mn)*i/4;g+='<line x1=\"'+E+'\" x2=\"'+(W-14)+'\" y1=\"'+Y(v)+'\" y2=\"'+Y(v)+'\" stroke=\"#E6EAED\"/><text x=\"'+(E-6)+'\" y=\"'+(Y(v)+4)+'\" text-anchor=\"end\">'+esc(f(v))+'</text>'}\n  o.rotulos.forEach(function(r,i){g+='<text x=\"'+X(i)+'\" y=\"'+(H-8)+'\" text-anchor=\"middle\">'+esc(r)+'</text>'});\n  if(o.limite!=null)g+='<line x1=\"'+E+'\" x2=\"'+(W-14)+'\" y1=\"'+Y(o.limite)+'\" y2=\"'+Y(o.limite)+'\" stroke=\"#D85C5C\" stroke-dasharray=\"6 5\"/>';\n  o.series.forEach(function(s,k){var c=s.cor||COR[k%COR.length];g+='<polyline fill=\"none\" stroke-width=\"2.5\" stroke=\"'+esc(c)+'\" points=\"'+s.valores.map(function(v,i){return X(i)+\",\"+Y(v)}).join(\" \")+'\"/>'+s.valores.map(function(v,i){return '<circle cx=\"'+X(i)+'\" cy=\"'+Y(v)+'\" r=\"3.5\" fill=\"'+esc(c)+'\"><title>'+esc(s.nome+\" · \"+o.rotulos[i]+\": \"+f(v))+'</title></circle>'}).join(\"\")});\n  return '<svg viewBox=\"0 0 '+W+' '+H+'\" width=\"100%\" role=\"img\" aria-label=\"'+esc(o.series.map(function(s){return s.nome}).join(\" e \"))+'\">'+g+'</svg><div>'+o.series.map(function(s,k){return '<span style=\"margin-right:14px;font-size:13px\"><b style=\"color:'+esc(s.cor||COR[k%COR.length])+'\">●</b> '+esc(s.nome)+'</span>'}).join(\"\")+(o.limite!=null?'<span style=\"font-size:13px\"><b style=\"color:#D85C5C\">┄</b> '+esc(o.nomeLimite||\"Limite\")+'</span>':'')+'</div>'}\n function calculo(o){return '<div class=\"calc\">'+esc(o.formula)+'\\n= '+esc(o.substituicao)+'\\n= <b>'+esc(o.resultado)+'</b></div>'+(o.passos?'<ol class=\"passos\">'+o.passos.map(function(p){return '<li>'+esc(p)+'</li>'}).join(\"\")+'</ol>':'')}\n function nota(t,tom){return '<div class=\"nota '+esc(tom||\"\")+'\">'+esc(t)+'</div>'}\n function campos(l){return '<div class=\"campos\">'+l.join(\"\")+'</div>'}\n function historico(l){return l.length?'<ol class=\"hist\">'+l.map(function(h){return '<li><b>'+esc(h.texto)+'</b><small>'+esc([h.quem,h.quando].filter(Boolean).join(\" · \"))+'</small></li>'}).join(\"\")+'</ol>':nota(\"Nenhuma decisão registrada ainda.\")}\n return {esc:esc,num:num,moeda:moeda,pct:pct,selo:selo,botao:botao,painel:painel,grade:grade,kpis:kpis,tabela:tabela,barras:barras,linhas:linhas,calculo:calculo,nota:nota,campos:campos,historico:historico};\n})();\nfunction App(cfg){\n var $=function(id){return document.getElementById(id)},clone=function(o){return JSON.parse(JSON.stringify(o))},esc=UI.esc,E,aba,gav=null,tempo,apertado=false,adiado=false;\n function chave(el){return el&&el.dataset?[\"campo\",\"aba\",\"acao\",\"id\"].map(function(k){return el.dataset[k]||\"\"}).join(\"|\"):\"|||\"}\n function depois(){setTimeout(function(){if(apertado)adiado=true;else pintar()},0)}\n function ler(c){return c.split(\".\").reduce(function(o,k){return o==null?o:o[k]},E)}\n function por(c,v){var p=c.split(\".\"),u=p.pop(),o=p.reduce(function(x,k){return x[k]},E);o[u]=v}\n UI.campo=function(o){var v=ler(o.campo),id=' data-campo=\"'+esc(o.campo)+'\"',h;\n  if(o.tipo===\"lista\")h='<select'+id+'>'+o.opcoes.map(function(x){var k=typeof x===\"object\"?x.valor:x,r=typeof x===\"object\"?x.nome:x;return '<option value=\"'+esc(k)+'\"'+(String(k)===String(v)?\" selected\":\"\")+'>'+esc(r)+'</option>'}).join(\"\")+'</select>';\n  else if(o.tipo===\"faixa\")return '<label class=\"c\">'+esc(o.rotulo)+'<output>'+esc(UI.num(v,o.casas))+esc(o.unidade||\"\")+'</output><input type=\"range\"'+id+' data-num=\"1\" data-casas=\"'+(o.casas||0)+'\" data-un=\"'+esc(o.unidade||\"\")+'\" min=\"'+o.min+'\" max=\"'+o.max+'\" step=\"'+(o.passo||1)+'\" value=\"'+esc(v)+'\"></label>';\n  else if(o.tipo===\"marca\")return '<label class=\"c\"><input type=\"checkbox\"'+id+(v?\" checked\":\"\")+'> '+esc(o.rotulo)+'</label>';\n  else if(o.tipo===\"texto\")h='<textarea rows=\"3\"'+id+' placeholder=\"'+esc(o.exemplo||\"\")+'\">'+esc(v)+'</textarea>';\n  else h='<input'+id+(o.tipo===\"numero\"?' type=\"number\" data-num=\"1\" min=\"'+esc(o.min)+'\" max=\"'+esc(o.max)+'\" step=\"'+esc(o.passo||\"any\")+'\"':' type=\"text\"')+' value=\"'+esc(v)+'\" placeholder=\"'+esc(o.exemplo||\"\")+'\">';\n  return '<label class=\"c\">'+esc(o.rotulo)+h+'</label>'};\n UI.avisar=function(t){$(\"brinde\").innerHTML='<div class=\"brinde\">'+esc(t)+'</div>';clearTimeout(tempo);tempo=setTimeout(function(){$(\"brinde\").innerHTML=\"\"},2800)};\n UI.registrar=function(t,quem){E.historico.unshift({texto:t,quem:quem||E.perfil||\"\",quando:new Date().toLocaleString(\"pt-BR\",{dateStyle:\"short\",timeStyle:\"short\"})})};\n UI.abrir=function(t,render){gav={t:t,r:render}};UI.fechar=function(){gav=null};UI.ir=function(id){aba=id};\n function pintar(){var foco=chave(document.activeElement);adiado=false;\n  $(\"abas\").innerHTML=cfg.abas.map(function(a){return '<button type=\"button\" role=\"tab\" data-aba=\"'+esc(a.id)+'\" aria-selected=\"'+(a.id===aba)+'\">'+esc(a.nome)+'</button>'}).join(\"\");\n  $(\"perfil\").innerHTML=cfg.perfis?'<label class=\"c\">'+UI.campo({campo:\"perfil\",rotulo:\"\",tipo:\"lista\",opcoes:cfg.perfis}).replace(/^<label class=\"c\">|<\\/label>$/g,\"\")+'</label>':\"\";\n  try{$(\"tela\").innerHTML=cfg.abas.filter(function(a){return a.id===aba})[0].render(E,UI);\n   $(\"extra\").innerHTML=gav?'<div class=\"fundo\" data-fecha=\"1\"></div><aside class=\"gaveta\" role=\"dialog\" aria-label=\"'+esc(gav.t)+'\"><button type=\"button\" class=\"bt x\" data-fecha=\"1\">Fechar</button><h2>'+esc(gav.t)+'</h2>'+gav.r(E,UI)+'</aside>':\"\"}\n  catch(e){$(\"tela\").innerHTML=UI.nota(\"Esta tela falhou: \"+e.message,\"vermelho\")}\n  if(foco!==\"|||\"){var el=[].slice.call(document.querySelectorAll(\"[data-campo],[data-aba],[data-acao]\")).filter(function(x){return chave(x)===foco})[0];if(el)el.focus({preventScroll:true})}}\n function iniciar(){E=clone(cfg.estado||{});E.historico=E.historico||[];if(cfg.perfis&&!E.perfil)E.perfil=typeof cfg.perfis[0]===\"object\"?cfg.perfis[0].valor:cfg.perfis[0];aba=cfg.abas[0].id;gav=null;pintar()}\n function agir(el){var f=(cfg.acoes||{})[el.dataset.acao];if(!f){UI.avisar(\"Ação não implementada: \"+el.dataset.acao);return}\n  var antes=clone(E);try{f(E,Object.assign({},el.dataset),UI)}catch(e){E=antes;UI.avisar(e.message)}pintar()}\n document.addEventListener(\"click\",function(ev){var t=ev.target,b=t.closest(\"[data-aba]\"),x=t.closest(\"[data-fecha]\"),a=t.closest(\"[data-acao]\");\n  if(b){aba=b.dataset.aba;gav=null;pintar();window.scrollTo(0,0)}else if(x){gav=null;pintar()}else if(a&&!a.disabled)agir(a)});\n document.addEventListener(\"keydown\",function(ev){if(ev.key===\"Escape\"&&gav){gav=null;pintar()}if(ev.key===\"Enter\"&&ev.target.matches(\"tr[data-acao]\"))agir(ev.target)});\n document.addEventListener(\"input\",function(ev){var t=ev.target;if(t.type===\"range\"){var o=t.parentNode.querySelector(\"output\");if(o)o.textContent=UI.num(+t.value,+t.dataset.casas)+t.dataset.un}});\n document.addEventListener(\"change\",function(ev){var t=ev.target,c=t.dataset&&t.dataset.campo;if(!c)return;\n  if(t.type===\"checkbox\")por(c,t.checked);\n  else if(t.dataset.num){var n=t.value===\"\"?NaN:+t.value;if(!isFinite(n)||(t.min!==\"\"&&n<+t.min)||(t.max!==\"\"&&n>+t.max)){UI.avisar(\"Informe um valor\"+(t.min!==\"\"&&t.max!==\"\"?\" entre \"+t.min+\" e \"+t.max:\" válido\")+\".\");depois();return}por(c,n)}\n  else por(c,t.value);\n  if(cfg.aoMudar)cfg.aoMudar(E,c,UI);depois()});\n // Redesenhar entre apertar e soltar o mouse faria o clique se perder.\n document.addEventListener(\"pointerdown\",function(){apertado=true});\n [\"pointerup\",\"pointercancel\"].forEach(function(n){document.addEventListener(n,function(){setTimeout(function(){apertado=false;if(adiado)pintar()},0)})});\n $(\"marca\").textContent=cfg.titulo;$(\"tit\").textContent=cfg.chamada||cfg.titulo;$(\"sub\").textContent=cfg.subtitulo||\"\";document.title=cfg.titulo+\" · protótipo\";\n $(\"reinicio\").addEventListener(\"click\",function(){iniciar();UI.avisar(\"Demonstração reiniciada\")});iniciar();\n}\n</script>\n<script>\n// Exemplo fictício de protótipo: fila única de devoluções. Cobre RF-01 a RF-05.\nvar ALCADA = 30000;\nvar ETAPA = { aprovar: \"Aguardando KAM\", gerente: \"Aguardando Gerente\", coleta: \"Em coleta\", apta: \"Apta ao crédito\", creditada: \"Creditada\", recusada: \"Recusada\" };\nvar TOM = { aprovar: \"laranja\", gerente: \"roxo\", coleta: \"turquesa\", apta: \"verde\", creditada: \"\", recusada: \"vermelho\" };\n\nfunction espera(intervalo) { return (intervalo - 1) / 2; }\nfunction prazo(c, intervalo) { return c.dias + (c.etapa === \"creditada\" || c.etapa === \"recusada\" ? 0 : espera(intervalo)); }\nfunction media(l, f) { return l.length ? l.reduce(function (s, x) { return s + f(x); }, 0) / l.length : 0; }\nfunction achar(E, id) { return E.casos.filter(function (c) { return c.id === id; })[0]; }\nfunction visiveis(E) { return E.casos.filter(function (c) { return (E.f.etapa === \"todas\" || c.etapa === E.f.etapa) && (E.f.motivo === \"todos\" || c.motivo === E.f.motivo); }); }\n\nfunction detalhe(E, UI) {\n  var c = achar(E, E.sel), hist = E.casos.filter(function (x) { return x.cliente === c.cliente && x.id !== c.id; });\n  var decide = (c.etapa === \"aprovar\" && E.perfil === \"KAM\") || (c.etapa === \"gerente\" && E.perfil === \"Gerente Comercial\");\n  return UI.selo(ETAPA[c.etapa], TOM[c.etapa]) +\n    UI.kpis([{ rotulo: \"Valor\", valor: UI.moeda(c.valor) }, { rotulo: \"Dias em aberto\", valor: UI.num(c.dias) }, { rotulo: \"Devoluções no ano\", valor: UI.num(c.ano), delta: c.ano > 6 ? \"acima da média de 6\" : \"dentro da média\", bom: c.ano <= 6 }]) +\n    UI.painel(\"Outras devoluções do cliente\", UI.tabela({ colunas: [{ campo: \"id\", nome: \"Caso\" }, { campo: \"motivo\", nome: \"Motivo\" }, { campo: \"valor\", nome: \"Valor\", fmt: UI.moeda, num: true }], linhas: hist, vazio: \"Nenhuma outra devolução na amostra.\" })) +\n    UI.painel(\"Alçada\", UI.calculo({ formula: \"valor ≤ alçada do KAM\", substituicao: UI.moeda(c.valor) + \" ≤ \" + UI.moeda(ALCADA), resultado: c.valor <= ALCADA ? \"KAM decide\" : \"segue ao Gerente Comercial\" })) +\n    (decide ? UI.painel(\"Sua decisão\", UI.campo({ campo: \"motivoDecisao\", rotulo: \"Motivo (obrigatório)\", tipo: \"texto\", exemplo: \"Ex.: avaria comprovada por foto\" }) + \"<p>\" + UI.botao(\"Aprovar\", \"decidir\", { valor: \"sim\" }, { primario: true }) + \" \" + UI.botao(\"Recusar\", \"decidir\", { valor: \"nao\" }) + \"</p>\") :\n      UI.nota(c.etapa === \"aprovar\" || c.etapa === \"gerente\" ? \"Troque o perfil no topo para \" + (c.etapa === \"gerente\" ? \"Gerente Comercial\" : \"KAM\") + \" para decidir.\" : \"Este caso não aguarda decisão.\"));\n}\n\nApp({\n  titulo: \"Fila de devoluções\", chamada: \"Do pedido ao crédito, em uma fila só\",\n  subtitulo: \"Registre, decida com o histórico do cliente e libere o crédito todo dia.\",\n  perfis: [\"Atendimento\", \"KAM\", \"Gerente Comercial\", \"Crédito\"],\n  estado: {\n    f: { etapa: \"todas\", motivo: \"todos\" }, sel: null, motivoDecisao: \"\", intervalo: 7, volume: 1420,\n    novo: { cliente: \"Mercado Ipê\", nf: \"\", motivo: \"Avaria\", valor: 1200 },\n    casos: [\n      { id: \"D-101\", cliente: \"Mercado Ipê\", motivo: \"Avaria\", valor: 4200, etapa: \"aprovar\", dias: 2, ano: 3 },\n      { id: \"D-102\", cliente: \"Rede Jatobá\", motivo: \"Erro de pedido\", valor: 12800, etapa: \"apta\", dias: 15, ano: 8 },\n      { id: \"D-103\", cliente: \"Atacado Cedro\", motivo: \"Vencimento\", valor: 30000, etapa: \"aprovar\", dias: 4, ano: 5 },\n      { id: \"D-104\", cliente: \"Rede Jatobá\", motivo: \"Avaria\", valor: 30001, etapa: \"aprovar\", dias: 1, ano: 8 },\n      { id: \"D-105\", cliente: \"Empório Lapacho\", motivo: \"Erro de pedido\", valor: 2100, etapa: \"coleta\", dias: 9, ano: 1 },\n      { id: \"D-106\", cliente: \"Mercado Ipê\", motivo: \"Vencimento\", valor: 6900, etapa: \"creditada\", dias: 21, ano: 3 },\n      { id: \"D-107\", cliente: \"Atacado Cedro\", motivo: \"Avaria\", valor: 48500, etapa: \"gerente\", dias: 6, ano: 5 },\n      { id: \"D-108\", cliente: \"Super Angico\", motivo: \"Erro de pedido\", valor: 3300, etapa: \"apta\", dias: 17, ano: 2 },\n      { id: \"D-109\", cliente: \"Super Angico\", motivo: \"Avaria\", valor: 900, etapa: \"recusada\", dias: 5, ano: 2 },\n      { id: \"D-110\", cliente: \"Empório Lapacho\", motivo: \"Avaria\", valor: 7600, etapa: \"coleta\", dias: 11, ano: 1 },\n      { id: \"D-111\", cliente: \"Rede Jatobá\", motivo: \"Vencimento\", valor: 15400, etapa: \"apta\", dias: 14, ano: 8 },\n      { id: \"D-112\", cliente: \"Atacado Cedro\", motivo: \"Erro de pedido\", valor: 5200, etapa: \"creditada\", dias: 19, ano: 5 }\n    ]\n  },\n  abas: [\n    { id: \"painel\", nome: \"Painel\", render: function (E, UI) {\n      var l = visiveis(E), ab = l.filter(function (c) { return c.etapa !== \"creditada\" && c.etapa !== \"recusada\"; }), por = {};\n      ab.forEach(function (c) { por[c.etapa] = (por[c.etapa] || 0) + c.valor; });\n      return UI.kpis([{ rotulo: \"Casos em aberto\", valor: UI.num(ab.length) }, { rotulo: \"Valor em aberto\", valor: UI.moeda(ab.reduce(function (s, c) { return s + c.valor; }, 0)) },\n        { rotulo: \"Dias em aberto (média)\", valor: UI.num(media(ab, function (c) { return c.dias; }), 1), delta: \"meta: 10 dias\", bom: media(ab, function (c) { return c.dias; }) <= 10 },\n        { rotulo: \"Prontos para crédito\", valor: UI.num(l.filter(function (c) { return c.etapa === \"apta\"; }).length) }]) +\n        UI.grade(\"12\", [UI.painel(\"Onde o valor está parado\", ab.length ? UI.barras(Object.keys(por).map(function (k) { return { nome: ETAPA[k], valor: por[k] }; }), { fmt: UI.moeda }) : UI.nota(\"Nada em aberto neste filtro.\")),\n          UI.painel(\"Casos\", UI.campos([UI.campo({ campo: \"f.etapa\", rotulo: \"Etapa\", tipo: \"lista\", opcoes: [{ valor: \"todas\", nome: \"Todas\" }].concat(Object.keys(ETAPA).map(function (k) { return { valor: k, nome: ETAPA[k] }; })) }), UI.campo({ campo: \"f.motivo\", rotulo: \"Motivo\", tipo: \"lista\", opcoes: [{ valor: \"todos\", nome: \"Todos\" }, \"Avaria\", \"Erro de pedido\", \"Vencimento\"] })]) + \"<br>\" +\n            UI.tabela({ colunas: [{ campo: \"id\", nome: \"Caso\" }, { campo: \"cliente\", nome: \"Cliente\" }, { campo: \"valor\", nome: \"Valor\", fmt: UI.moeda, num: true }, { campo: \"dias\", nome: \"Dias\", num: true }, { campo: \"etapa\", nome: \"Etapa\", html: function (c) { return UI.selo(ETAPA[c.etapa], TOM[c.etapa]); } }], linhas: l, acao: \"abrir\", selecionado: E.sel }), { ajuda: \"Clique em um caso para ver o histórico e decidir. RF-02, RF-04\" })]);\n    } },\n    { id: \"registrar\", nome: \"Registrar\", render: function (E, UI) {\n      return UI.painel(\"Novo pedido de devolução\", UI.campos([UI.campo({ campo: \"novo.cliente\", rotulo: \"Cliente\", tipo: \"lista\", opcoes: [\"Mercado Ipê\", \"Rede Jatobá\", \"Atacado Cedro\", \"Empório Lapacho\", \"Super Angico\"] }), UI.campo({ campo: \"novo.nf\", rotulo: \"Número da NF\", exemplo: \"Ex.: 45812\" }), UI.campo({ campo: \"novo.motivo\", rotulo: \"Motivo\", tipo: \"lista\", opcoes: [\"Avaria\", \"Erro de pedido\", \"Vencimento\"] }), UI.campo({ campo: \"novo.valor\", rotulo: \"Valor (R$)\", tipo: \"numero\", min: 1, max: 500000 })]) + \"<p>\" + UI.botao(\"Registrar pedido\", \"registrar\", {}, { primario: true }) + \"</p>\", { ajuda: \"Sem NF, o pedido não avança. RF-01\" }) +\n        UI.nota(\"Vai para \" + (E.novo.valor <= ALCADA ? \"o KAM decidir.\" : \"o KAM e depois o Gerente Comercial, por passar de \" + UI.moeda(ALCADA) + \".\"));\n    } },\n    { id: \"credito\", nome: \"Crédito do dia\", render: function (E, UI) {\n      var l = E.casos.filter(function (c) { return c.etapa === \"apta\"; });\n      return UI.kpis([{ rotulo: \"Aptas hoje\", valor: UI.num(l.length) }, { rotulo: \"Valor a liberar\", valor: UI.moeda(l.reduce(function (s, c) { return s + c.valor; }, 0)) }, { rotulo: \"Já creditadas\", valor: UI.num(E.casos.filter(function (c) { return c.etapa === \"creditada\"; }).length) }]) +\n        UI.painel(\"Lista de aptas\", UI.tabela({ colunas: [{ campo: \"id\", nome: \"Caso\" }, { campo: \"cliente\", nome: \"Cliente\" }, { campo: \"valor\", nome: \"Valor\", fmt: UI.moeda, num: true }, { campo: \"dias\", nome: \"Dias\", num: true }, { campo: \"x\", nome: \"\", html: function (c) { return UI.botao(\"Liberar crédito\", \"liberar\", { id: c.id }, { primario: true, desabilitado: E.perfil !== \"Crédito\" }); } }], linhas: l, vazio: \"Tudo liberado hoje.\" }), { ajuda: (E.perfil === \"Crédito\" ? \"\" : \"Troque o perfil para Crédito para liberar. \") + \"Entrada no estoque e NF escriturada. RF-03\" });\n    } },\n    { id: \"simular\", nome: \"Simulação\", render: function (E, UI) {\n      var ab = E.casos.filter(function (c) { return c.etapa !== \"recusada\" && c.etapa !== \"creditada\"; }), hoje = media(ab, function (c) { return prazo(c, 7); }), novo = media(ab, function (c) { return prazo(c, E.intervalo); });\n      return UI.grade(\"12\", [UI.painel(\"Cenário\", UI.campo({ campo: \"intervalo\", rotulo: \"Liberar crédito a cada\", tipo: \"faixa\", min: 1, max: 14, unidade: \" dia(s)\" }) + \"<br>\" + UI.campo({ campo: \"volume\", rotulo: \"Devoluções por mês\", tipo: \"numero\", min: 1, max: 10000 }), { ajuda: \"Referência: lote a cada 7 dias. RF-05\" }),\n        UI.painel(\"Referência × cenário\", UI.kpis([{ rotulo: \"Hoje\", valor: UI.num(hoje, 1) + \" dias\" }, { rotulo: \"Cenário\", valor: UI.num(novo, 1) + \" dias\" }, { rotulo: \"Diferença\", valor: UI.num(novo - hoje, 1) + \" dias\", delta: novo < hoje ? \"mais rápido\" : novo > hoje ? \"mais lento\" : \"igual\", bom: novo === hoje ? null : novo < hoje }]) + UI.linhas({ rotulos: [\"1\", \"3\", \"5\", \"7\", \"10\", \"14\"], series: [{ nome: \"Espera média pelo lote (dias), por intervalo\", valores: [1, 3, 5, 7, 10, 14].map(espera) }], limite: espera(E.intervalo), nomeLimite: \"Cenário escolhido\", fmt: function (v) { return UI.num(v, 1); } }))]) +\n        UI.painel(\"Como calculamos\", UI.calculo({ formula: \"espera média = (intervalo − 1) ÷ 2\", substituicao: \"(\" + E.intervalo + \" − 1) ÷ 2\", resultado: UI.num(espera(E.intervalo), 1) + \" dias\", passos: [\"Hoje: (7 − 1) ÷ 2 = 3,0 dias de espera.\", \"Cenário: \" + UI.num(espera(E.intervalo), 1) + \" dias. Diferença: \" + UI.num(espera(E.intervalo) - 3, 1) + \" dias por devolução.\", \"No mês: \" + UI.num(E.volume) + \" × \" + UI.num(espera(E.intervalo) - 3, 1) + \" = \" + UI.num(E.volume * (espera(E.intervalo) - 3)) + \" dias de espera somados.\"] }) + \"<p>\" + UI.botao(\"Registrar este cenário\", \"cenario\", {}, { primario: true }) + \"</p>\");\n    } },\n    { id: \"historico\", nome: \"Decisões\", render: function (E, UI) { return UI.painel(\"Histórico de decisões\", UI.historico(E.historico), { ajuda: \"Tudo o que foi registrado, decidido, liberado ou simulado nesta demonstração.\" }); } }\n  ],\n  acoes: {\n    abrir: function (E, d, UI) { E.sel = d.id; E.motivoDecisao = \"\"; UI.abrir(\"Caso \" + d.id + \" · \" + achar(E, d.id).cliente, detalhe); },\n    decidir: function (E, d, UI) {\n      var c = achar(E, E.sel);\n      if (!E.motivoDecisao.trim()) throw new Error(\"Escreva o motivo antes de decidir.\");\n      c.etapa = d.valor === \"nao\" ? \"recusada\" : c.etapa === \"aprovar\" && c.valor > ALCADA ? \"gerente\" : \"coleta\";\n      UI.registrar(c.id + \": \" + (d.valor === \"nao\" ? \"recusada\" : c.etapa === \"gerente\" ? \"encaminhada ao Gerente Comercial\" : \"aprovada\") + \". Motivo: \" + E.motivoDecisao);\n      E.motivoDecisao = \"\"; UI.fechar(); UI.avisar(c.id + \": \" + ETAPA[c.etapa]);\n    },\n    registrar: function (E, d, UI) {\n      if (!/^\\d{3,}$/.test(E.novo.nf)) throw new Error(\"Informe o número da NF, só com dígitos.\");\n      var id = \"D-\" + (101 + E.casos.length);\n      E.casos.unshift({ id: id, cliente: E.novo.cliente, motivo: E.novo.motivo, valor: E.novo.valor, etapa: \"aprovar\", dias: 0, ano: E.casos.filter(function (c) { return c.cliente === E.novo.cliente; }).length + 1 });\n      E.novo.nf = \"\"; UI.registrar(id + \": pedido registrado para \" + E.novo.cliente); UI.ir(\"painel\"); UI.avisar(id + \" registrada\");\n    },\n    liberar: function (E, d, UI) { achar(E, d.id).etapa = \"creditada\"; UI.registrar(d.id + \": crédito liberado\"); UI.avisar(\"Crédito de \" + d.id + \" liberado\"); },\n    cenario: function (E, d, UI) { UI.registrar(\"Cenário: crédito a cada \" + E.intervalo + \" dia(s), espera média de \" + UI.num(espera(E.intervalo), 1) + \" dias\"); UI.avisar(\"Cenário registrado em Decisões\"); }\n  }\n});\n\n</script>\n</body></html>\n"
+}
