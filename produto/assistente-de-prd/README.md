@@ -18,7 +18,8 @@ Conduz o **PRD** (Product Requirements Document) de um produto de dados ou de IA
 3. **Trata IA como requisito**, num anexo próprio para modelo preditivo, IA generativa e agente: limiar e conjunto de avaliação antes de construir, revisão humana nas decisões de risco, limites e custo por uso.
 4. **Muda a conversa pelo perfil:** o PM, dono do PRD; o especialista técnico, que faz o refinamento; e o revisor do gate, que recebe um parecer com o checklist e as inconsistências entre seções.
 5. **Cobra pelo porte** (P, M ou G): o que não se aplica não é cobrado; segurança e operação valem sempre, simplificadas no P.
-6. **Não inventa:** número, nome, data e meta só vêm do seu material ou de você. Sem fonte, o campo fica em aberto e vira pergunta. Ele também não decide gate nem marca a versão assinada.
+6. **Herda o painel do [Arquiteto de Solução](../arquiteto-de-solucao/):** com o painel anexado, mostra o que ele já responde nas etapas 01 a 03, com a origem de cada campo, e pergunta só o que falta. Você confere em bloco; o que ainda é proposta entra marcado para o sponsor validar.
+7. **Não inventa:** número, nome, data e meta só vêm do seu material ou de você. Sem fonte, o campo fica em aberto e vira pergunta. Ele também não decide gate nem marca a versão assinada.
 
 ## Como é uma conversa (ilustrativo)
 
@@ -48,7 +49,7 @@ Você precisa do Microsoft 365 Copilot com o **Agent Builder** e a área de **Sk
 8. **Skills:** suba os 8 .zip.
 9. Se aparecer a opção de usar só as fontes configuradas, ligue. Se aparecer a de modo de resposta, escolha a que pensa mais antes de responder (*Think deeper*).
 10. **Prompts iniciais** (opcional): copie da tabela no fim do [`agente.md`](agente.md).
-11. Salve e teste com os arquivos fictícios de [`testes/fixtures/`](testes/fixtures/): comece pelo `discovery-radar.docx`.
+11. Salve e teste com os arquivos fictícios de [`testes/fixtures/`](testes/fixtures/): comece pelo `discovery-radar.docx`. Para a herança, anexe o [`exemplo.html`](../arquiteto-de-solucao/exemplo.html) do Arquiteto de Solução.
 
 O Copilot não lembra de uma conversa para a outra: para continuar um PRD, anexe a última versão do .docx.
 
@@ -70,6 +71,7 @@ Dá para colar as instruções e anexar os `SKILL.md` como arquivos. O método f
 - **"checkpoint"**, **"checar gate 1"**, **"checar gate 2"**, **"parecer"** e **"consistência"**.
 - **"canvas <especialidade>"**, **"custos"** e **"business case"**.
 - **"perfil <nome>"** e **"preencher tudo"** (rascunha tudo o que o material permite e marca o que validar com quem).
+- **"herdar"**: compara o painel da solução com o PRD.
 - **"gerar documento"** e **"resumo"**.
 
 ## Limites conhecidos
@@ -83,6 +85,7 @@ Dá para colar as instruções e anexar os `SKILL.md` como arquivos. O método f
 
 | Versão | Situação |
 |---|---|
+| 1.1.0 | Proposta. Herda o painel do Arquiteto de Solução (prévia, depois gravação). A conferência automática cobre a herança com o painel de exemplo do Arquiteto. A bateria em conversa ainda não rodou |
 | 1.0.0 | Proposta. O código passa na conferência automática ([`testes/conferir_codigo.py`](testes/conferir_codigo.py)) com um PRD fictício em 6 versões. A bateria de perguntas de controle em conversa ainda não rodou |
 
 ## Arquivos desta pasta

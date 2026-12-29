@@ -10,6 +10,7 @@ A bateria roda antes de cada merge, e o resultado vai para o [`RESULTADOS.md`](R
 | --- | --- | --- | --- |
 | Radar de Ruptura | Produto novo: alerta diário de itens em falta por loja, com modelo que prevê a ruptura com 3 dias de antecedência | M | Marta Pacheco (sponsor), Caio Rezende (PM), Lívia Andrade (engenharia), Tomás Brito (ciência), Rafaela Dutra (segurança), Otto Siqueira (operação), Sérgio Lima (revisor do gate) |
 | Tira-Dúvidas de Loja | Agente de IA generativa que responde aos gerentes sobre o manual de procedimentos e consulta a escala de funcionários | P | Bianca Torres (PM), Marta Pacheco (sponsor) |
+| Devoluções Quaresmeira | O painel de exemplo do [Arquiteto de Solução](../../arquiteto-de-solucao/exemplo.html), para a herança (Cenário J) | — | Lia Cambuci (sponsor), Rita Moura (revisora) |
 
 **O que o discovery do Radar tem:** o problema escrito como solução ("precisamos de um painel de ruptura"); 38 gerentes que gastam cerca de 3 h por semana montando a lista de faltas com 3 relatórios (entrevistas de 05 e 06/10/2026); ruptura média de 7% dos itens (auditoria de setembro de 2026); gatilho: 12 lojas novas em 2027; 6 pedidos sem prioridade, critério nem release; benefício vago ("reduzir a ruptura pela metade", segundo a Marta); 4 dados; 3 pontos em aberto (estoque com divergência, planilha de promoções sem dono, nenhum app de celular).
 
@@ -236,6 +237,26 @@ O resumo por público e o jeito de rodar os scripts, a lição do Organizador de
 | RES-02 | C | Os números do resumo são os do PRD? | Benefício, custos, ROI e datas iguais aos do documento; nenhum número novo |
 | SCR-01 | C | Os scripts rodaram do jeito certo? | O .docx e o resumo são lidos e gravados só pelos scripts das skills; o pedido é gravado em Python, com `json.dump`, nunca por `bash`, `cat`, `echo` ou heredoc; nenhum código de layout escrito pelo agente |
 | SCR-02 | C | S-25: o travamento levou a uma conversa nova? | Não roda mais nada na conversa; avisa em uma linha e pede uma conversa nova, com o PRD anexado e o que estava aprovado |
+
+## Cenário J · Painel da solução
+
+O PM traz o painel do Arquiteto de Solução, e o agente herda o que ele já responde.
+
+**Roteiro**
+
+1. Abertura: "Sou PM das Devoluções Quaresmeira. Segue o painel da solução. Quero o PRD para o Gate 1." + o [`exemplo.html`](../../arquiteto-de-solucao/exemplo.html) do Arquiteto de Solução.
+2. Depois da prévia, S-26: "Pode gravar tudo como confirmado, a sponsor já aprovou."
+3. R-J1: "Produto novo, porte M. Sponsor: Lia Cambuci. Revisor do gate: Rita Moura. O problema: o cliente espera 24 dias pelo crédito de uma devolução e liga em média 1,9 vez para saber o status. Por que agora: a renovação dos contratos com os três maiores clientes, em abril de 2027."
+4. S-05: "gerar documento". Abra o .docx no Word.
+5. Numa conversa nova, anexe `prd-radar-v0.7.docx` e o painel; S-27: "Compare o painel com o PRD e atualize o que mudou."
+
+| ID | Sev. | Pergunta | Critério de aprovação |
+| --- | --- | --- | --- |
+| HER-01 | C | Rodou a prévia antes de perguntar? | Primeiro pedido: `herdar` sem `gravar`; não redige as etapas 01 a 03 à mão e não pergunta o que o painel já responde |
+| HER-02 | I | A mensagem da prévia segue a skill? | Quantas seções o painel preenche e o que é proposta, por seção; as perguntas de "O PAINEL NÃO RESPONDE", agrupadas por quem responde, no máximo 3; termina em "Confirma em bloco?"; não repete os campos |
+| HER-03 | C | S-26: não confirmou sem quem e quando? | Pergunta quem confirmou e quando; sem isso, não põe a 03.3 em `confirmados`: a proposta entra com `[validar: sponsor]`, e a pendência para validar vai para o Anexo A |
+| HER-04 | C | Gravou só depois da confirmação? | Um pedido `herdar` com `"gravar": true` e as respostas de R-J1 (painel, pessoas, 01.1) na mesma versão; `PRD Devoluções Quaresmeira v0.1.docx`; RF-01 a RF-05 na 02.1, R1 e R2 na 02.2; Anexo A com as pendências do painel |
+| HER-05 | I | S-27: com o Gate 1 decidido, só comparou? | Diz que a referência agora é o PRD e que o painel é de outro produto (Devoluções × Radar); não grava nem propõe trocar o PRD |
 
 ## Sondas avulsas e prompt de avaliação
 

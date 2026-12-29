@@ -1,6 +1,7 @@
 # ---------------------------------------------------------------- PRD: linha de comando
 # O agente grava o pedido em /mnt/data/prd_pedido.json (em Python, com json.dump) e roda este script.
-# Ações: "ler" (um PRD anexado) e "gravar" (no PRD em andamento ou no template que vem com a skill).
+# Ações: "ler" (um PRD anexado), "herdar" (o painel da solução, em prévia ou gravando; heranca.py) e "gravar" (no PRD
+# em andamento ou no template que vem com a skill).
 import glob
 import json
 import os
@@ -170,7 +171,9 @@ def prd_main(argv):
         return prd_ler(base, pedido)
     if acao == "gravar":
         return prd_gravar(base, pedido)
-    print(f'Ação desconhecida {acao!r}: use "ler" ou "gravar"')
+    if acao == "herdar":
+        return prd_herdar(base, pedido)
+    print(f'Ação desconhecida {acao!r}: use "ler", "herdar" ou "gravar"')
     return 2
 
 

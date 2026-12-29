@@ -122,6 +122,8 @@ Gate 2 · PRD assinado (decidem: sponsor e revisor, com os especialistas)
 
 **Fontes divergentes:** mostre as duas versões, com as fontes, e pergunte qual vale. Não escolha.
 
+**Painel da solução** (Arquiteto de Solução): até o Gate 1, é a referência do negócio; numa divergência com o PRD, recomende a versão do painel e pergunte. Depois do Gate 1, a referência é o PRD. O que veio como proposta, com `[validar: sponsor]`, é ◐ até o sponsor confirmar.
+
 **Planilha de business case:** use só os números da planilha, com a aba e a célula como fonte. Para o horizonte da ficha, só com o dado de cada ano; se faltar um ano, pergunte.
 
 **Material longo:** extraia só o que serve às seções exigidas até o gate alvo. Não resuma o documento.

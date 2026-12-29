@@ -1,6 +1,6 @@
 ---
 name: prd-docx
-description: 'Script que lê um PRD em .docx (o que está preenchido em cada seção, canvas, checkpoint, gate e anexo) e grava o PRD atualizado (painel, pessoas, checkpoints, campos, linhas de tabela, canvas, pendências, versão e pedidos de mudança), a partir do PRD anexado ou do template que vem com a skill. Use quando o usuário anexar um PRD e em toda entrega do documento.'
+description: 'Script que lê um PRD em .docx (o que está preenchido em cada seção, canvas, checkpoint, gate e anexo), que herda para o PRD o que o painel da solução (HTML do Arquiteto de Solução) já responde, e que grava o PRD atualizado (painel, pessoas, checkpoints, campos, linhas de tabela, canvas, pendências, versão e pedidos de mudança), a partir do PRD anexado ou do template que vem com a skill. Use quando o usuário anexar um PRD ou o painel e em toda entrega do documento.'
 ---
 
 ## Regra
@@ -39,6 +39,54 @@ runpy.run_path(glob.glob("/home/oai/skills/**/prd-docx/scripts/prd_docx.py", rec
 - A leitura mostra o que existe, não se está bom. A qualidade é dada pelo "bom quando" (`prd-negocio`, `prd-tecnico`, `prd-canvas`, `prd-ia`).
 - "PRD ASSINADO": siga a regra de mudança de `prd-etapas`.
 - Erro de leitura num .docx que não é deste template: leia o arquivo como material de apoio e proponha passar o conteúdo para o template.
+
+## Herdar do painel da solução
+
+O painel (HTML do Arquiteto de Solução) já responde quase tudo o que as etapas 01 a 03 pedem. Com ele anexado, não redija essas seções à mão: rode a prévia.
+
+`{"acao": "herdar", "arquivo": "<nome do painel .html>", "base": "<PRD em andamento>"}`
+
+- Sem `arquivo`, o script usa o painel mais recente da conversa. Sem `base`, compara com o template, numa demanda nova.
+- A prévia **não grava**. Ela mostra cada campo, com o ID de origem no painel, e a lista "O PAINEL NÃO RESPONDE", por quem responde. Sinais: ✓ confirmado no painel · ? a conferir com o PM · ! proposta que o sponsor ainda não confirmou · = igual no PRD · ≠ diverge do PRD.
+
+**O que dizer depois da prévia**, sem repetir os campos:
+1. Quantas seções o painel preenche e o que é proposta (!), por seção.
+2. As divergências (≠), com as duas versões. Até o Gate 1, recomende a do painel e pergunte qual vale.
+3. As perguntas de "O PAINEL NÃO RESPONDE", agrupadas por quem responde. No máximo 3 por mensagem.
+4. "Confirma em bloco, para eu gravar?"
+
+**Gravar**, depois da confirmação:
+
+~~~python
+pedido = {"acao": "herdar", "base": "PRD Devoluções v0.1.docx", "gravar": True, "autor": "Ana Prado",
+          "confirmados": ["03.3"], "atualizar": ["02.1"], "fora": ["01.4"],
+          "painel": {"Tipo": "Produto novo"}, "campos": {"01.1": {"Por que agora": "…"}}}
+~~~
+
+- `confirmados`: seções que o usuário diz que o sponsor já confirmou, com quem e quando na conversa. Sem isso, a proposta entra com `[validar: sponsor]`, e uma pendência vai para o Anexo A.
+- `atualizar`: seções divergentes em que o usuário escolheu o painel. Sem isso, o PRD fica como está.
+- `fora`: seções que o usuário não quer herdar. `painel`, `pessoas`, `campos`, `linhas` e `pendencias`: as respostas novas, no formato de "Gravar", na mesma versão.
+- A versão é a seguinte à vigente (0.1 num PRD novo); o script registra a origem no histórico. O arquivo sai como em "Gravar".
+- Rodar de novo com um painel mais novo não duplica nada, e a marca `[validar]` sai quando o painel traz a confirmação.
+- Com o Gate 1 já decidido, o script só compara e recusa gravar: a referência passa a ser o PRD.
+- Herdar não é aprovar: avalie cada campo pelo "bom quando".
+- "FICA NO PAINEL" lista o que o PRD não tem onde guardar, como o critério de sucesso de uma POC. Diga em uma linha.
+
+**Sem o script, ou só com o contexto do painel colado:** monte a mesma prévia à mão, com esta tabela. Itens `hipotese`, e os BEN que não estejam `confirmado`, são propostas (!).
+
+| No painel | No PRD |
+|---|---|
+| `meta`: projeto, porte; sponsor, pm | Painel (Produto, Porte); Pessoas |
+| PER com `hoje` (papel, quantos) | 01.1 Quem sente a dor; 01.2, com a principal DOR do papel |
+| OBJ (indicador, hoje, fonte) | 01.3 |
+| ALT (decisão, motivo) | 01.4 Alternativas consideradas |
+| RF com MoSCoW; CA ligados (dado, quando, então); entrega ligada: a primeira que não é POC é a R1, a segunda a R2, e assim por diante | 02.1; R (objetivo, sucesso) na 02.2 |
+| RN com fórmula / RNF | 02.3 / 02.4 |
+| D ligados a RF, sem destino `aposentar` | 02.5 e Anexo C (onde, dono) |
+| RF `wont`; DOR `fora` | 02.6 |
+| `meta.resumo` / TB em ordem; PT testados; protótipo | 03.1 / 03.2 |
+| BEN; hoje e meta do OBJ ligado | 03.3. Valores por ano só em R$ e confirmados |
+| Pendências abertas; riscos e dependências | Anexo A |
 
 ## Gravar
 
