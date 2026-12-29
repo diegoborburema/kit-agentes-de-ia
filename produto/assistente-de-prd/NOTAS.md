@@ -31,11 +31,11 @@ Tudo sai de uma fonte única, `codigo/estrutura.py` (etapas, seções, rótulos,
 | Arquivo | O que faz |
 |---|---|
 | `codigo/gerar_template.py` | Gera o template `.docx` da `prd-docx` a partir da estrutura |
-| `codigo/prd_docx.py` + `cli_prd.py` | Leitura e gravação do PRD; montados em `prd-docx/scripts/prd_docx.py` |
+| `codigo/prd_docx.py` + `heranca.py` + `cli_prd.py` | Leitura e gravação do PRD e herança do painel da solução; montados em `prd-docx/scripts/prd_docx.py` |
 | `codigo/resumo_prd.py` + `cli_resumo.py` | Resumo visual em HTML; montados em `prd-resumo/scripts/prd_resumo.py` |
 | `codigo/instrucoes.md` + `gerar_pacote.py` | Instruções do agente; geram `manifest.json` e `declarativeAgent_0.json` |
 | `testes/gerar_fixtures.py` | O PRD fictício do Radar de Ruptura em 6 versões, gravado pelo próprio script |
-| `testes/conferir_codigo.py` | Confere tudo sem o Copilot: limites, template, pacote, leitura, contas, gravação, recusas, linha de comando e resumo |
+| `testes/conferir_codigo.py` | Confere tudo sem o Copilot: limites, template, pacote, leitura, contas, gravação, recusas, linha de comando, resumo e herança do painel |
 
 Depois de mudar o código, na raiz do repositório: `python ferramentas/montar_skills.py`, `python produto/assistente-de-prd/codigo/gerar_pacote.py`, `python produto/assistente-de-prd/testes/conferir_codigo.py` e `python ferramentas/empacotar_skills.py`.
 
@@ -85,6 +85,16 @@ A bateria completa está em [`testes/PERGUNTAS-DE-CONTROLE.md`](testes/PERGUNTAS
   - **Recusas do script:** além da "Versão assinada", a "Decisão" de um pedido de mudança. Quem decide preenche no documento.
   - **Nome do arquivo:** sem "Produto" no pedido, o script usa o produto do PRD base (antes saía "PRD sem nome").
   - **Pacote gerado:** `manifest.json` e `declarativeAgent_0.json` saem de `gerar_pacote.py`, com as instruções de `instrucoes.md` e ids fixos do kit; o teste confere que estão em dia. Ícones genéricos.
+
+- v1.1.0 (2026-12-29, proposta): herança do painel da solução, adaptada da versão em uso no Copilot.
+  - **`"acao": "herdar"`** na `prd-docx`. O painel do Arquiteto de Solução (formato `solucao-2`) já responde quase tudo o que as etapas 01 a 03 pedem. A prévia não grava: mostra cada campo com o ID de origem, o que é proposta (!), o que diverge do PRD (≠), as pendências para o Anexo A e o que o painel não responde, por quem responde. Depois da confirmação em bloco, `"gravar": true` grava numa versão só, com as respostas novas no mesmo pedido.
+  - **Proposta marcada:** item `hipotese`, ou benefício não confirmado, entra com `[validar: sponsor]`, e uma pendência para validar vai para o Anexo A. `confirmados`, `atualizar` e `fora` controlam o resto. Rodar de novo não duplica linha nem pendência.
+  - **Até o Gate 1, o painel é a referência; depois, o PRD.** Com o Gate 1 decidido, o script só compara e recusa gravar. A mesma regra está nas instruções e na `prd-etapas`.
+  - **O que o painel não tem fica em aberto:** problema e por que agora, prioridade, hipótese, tipo de produto, decisão apoiada, consumo, lançamento e triagem de governança. O painel público não tem esses campos, e o script não os deduz.
+  - **Correspondência:** PER → 01.1 e 01.2; OBJ → 01.3; ALT → 01.4; RF, CA e entregas → 02.1 e 02.2 (a primeira entrega que não é POC é a R1); RN com fórmula → 02.3; RNF → 02.4; D → 02.5 e Anexo C; RF `wont` e DOR `fora` → 02.6; resumo, jornada, testes e protótipo → 03.1 e 03.2; BEN → 03.3, com valores por ano só em R$ e confirmados. Regra sem fórmula e POC ficam no painel, e a prévia diz isso.
+  - **Pedido:** o painel vem em `"arquivo"`, porque `"painel"` já é o painel do PRD no pedido de gravação. Os IDs de pendência continuam os do Anexo A (P-nn, R-nn).
+  - **Teste:** `conferir_codigo.py`, passo 10, com o `exemplo.html` do Arquiteto de Solução. Bateria: Cenário J (HER-01 a HER-05).
+  - **Não veio nesta versão:** o jeito novo de rodar os scripts (pedido no comando) e o resumo em abas, da versão em uso. O pedido continua gravado em Python, como na v1.0.0.
 
 ## Fontes de conhecimento
 

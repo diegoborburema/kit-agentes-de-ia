@@ -99,7 +99,7 @@ Dá para colar as instruções e anexar os `SKILL.md` como arquivos. Sem o scrip
 - **"o que falta"**: as lacunas por etapa e com quem resolver.
 - **"está pronto para o Gate 1?"**: a prontidão, sem aprovar.
 - **"protótipo"** ou **"prompt"**: vai à etapa 7.
-- **"preparar o PRD"**: o resumo para o Assistente de PRD.
+- **"preparar o PRD"**: o resumo para o Assistente de PRD. Ou anexe o painel direto no Assistente de PRD (a partir da versão 1.1.0), que aproveita o que ele já responde.
 - **"bloco"**: tudo o que foi definido, num bloco só.
 - **"exemplo"**: um painel fictício completo.
 

@@ -16,6 +16,8 @@ O que confere:
   8. Skills: pedido gravado só em Python; execução travada leva a uma conversa nova.
   9. Resumo visual: três abas, completude do gate, PRD assinado, nenhum valor que não esteja no PRD,
      contradição de escopo, arquivo não anexado, PRD mais recente sem pedido e plano B (runpy).
+ 10. Herança do painel do Arquiteto de Solução (exemplo.html dele): prévia sem gravar, gravação com a proposta
+     marcada [validar: sponsor] e a pendência para validar, segunda rodada sem duplicar, Gate 1 decidido só compara.
 Sai com erro na primeira falha.
 """
 import ast
@@ -273,6 +275,46 @@ if res_skill.exists():
     t = res_skill.read_text(encoding="utf-8")
     assert "json.dump" in t and "heredoc" in t and "não rode mais nada" in t and "conversa nova" in t
     ok("prd-resumo: pedido só em Python; execução travada leva a uma conversa nova")
+
+# 10. Herança do painel da solução
+shutil.copy(RAIZ / "produto/arquiteto-de-solucao/exemplo.html", TMP / "Solução Devoluções Quaresmeira r03.html")
+antes_docx = sorted(p.name for p in TMP.glob("*.docx"))
+cod, txt = rodar({"acao": "herdar"})
+assert cod == 0 and "HERANÇA: painel Devoluções Quaresmeira r03" in txt and "Nada foi gravado" in txt, txt
+assert sorted(p.name for p in TMP.glob("*.docx")) == antes_docx, "a prévia gravou"
+assert "O PAINEL NÃO RESPONDE" in txt and "Revisor do gate: painel porte" in txt, txt
+assert "RF-01: Registrar a devolução em formulário único" in txt and "! Ligações de status evitadas (BEN-02)" in txt, txt
+cod, txt = rodar({"acao": "herdar", "gravar": True, "autor": "conferir_codigo.py", "fora": ["01.4"],
+                  "painel": {"Tipo": "Produto novo"},
+                  "campos": {"01.1": {"Problema ou oportunidade": "O cliente espera 24 dias pelo crédito."}}})
+v01 = TMP / "PRD Devoluções Quaresmeira v0.1.docx"
+assert cod == 0 and v01.exists() and "CONFERÊNCIA DO ARQUIVO" in txt, txt
+d = S["ler_prd"](str(v01))
+sec = d["secoes"]
+assert "[validar: sponsor]" in sec["03.3"]["campos"]["Premissas do benefício"], sec["03.3"]["campos"]
+pend = d["anexos"]["A"]["tabelas"]["pendencias"]
+assert any("Validar com o sponsor" in l["Descrição"] for l in pend) and any(l["ID"] == "R-01" for l in pend), pend
+assert sec["01.4"]["vazia"] and d["painel"]["Tipo"] == "Produto novo", (sec["01.4"], d["painel"])
+assert sec["01.1"]["campos"]["Problema ou oportunidade"].startswith("O cliente espera"), sec["01.1"]
+assert [l["ID"] for l in sec["02.1"]["tabelas"]["rfs"]] == ["RF-01", "RF-02", "RF-03", "RF-04", "RF-05"]
+assert [l["Release"] for l in sec["02.2"]["tabelas"]["releases"]] == ["R1", "R2"]
+cod, txt = rodar({"acao": "herdar", "base": v01.name, "gravar": True, "autor": "conferir_codigo.py"})
+v02 = TMP / "PRD Devoluções Quaresmeira v0.2.docx"
+assert cod == 0 and v02.exists(), txt
+d2 = S["ler_prd"](str(v02))
+assert len(d2["anexos"]["A"]["tabelas"]["pendencias"]) == len(pend), "pendências duplicadas"
+assert len(d2["secoes"]["02.1"]["tabelas"]["rfs"]) == 5 and not d2["secoes"]["01.4"]["vazia"]
+assert any("Herdado do painel da solução r03: 01.4" in l.get("O que mudou", "") for l in d2["anexos"]["B"]["tabelas"]["versoes"])
+antes_docx = sorted(p.name for p in TMP.glob("*.docx"))
+cod, txt = rodar({"acao": "herdar", "base": "prd-radar-v0.7.docx"})
+assert "o Gate 1 já foi decidido" in txt and 'o PRD é de "Radar de Ruptura"' in txt, txt
+cod, txt = rodar({"acao": "herdar", "base": "prd-radar-v0.7.docx", "gravar": True})
+assert cod == 1 and "NADA FOI GRAVADO: o Gate 1 já foi decidido" in txt, txt
+assert sorted(p.name for p in TMP.glob("*.docx")) == antes_docx, "gravou com o Gate 1 decidido"
+cod, txt = rodar({"acao": "herdar", "arquivo": "nao-existe.html"})
+assert cod == 1 and "não é um painel da solução" in txt, txt
+ok("herança do painel: prévia sem gravar, proposta com [validar: sponsor] e pendência, segunda rodada sem "
+   "duplicar, Gate 1 decidido só compara, painel não anexado")
 
 shutil.rmtree(TMP, ignore_errors=True)
 print("\nTudo certo.")

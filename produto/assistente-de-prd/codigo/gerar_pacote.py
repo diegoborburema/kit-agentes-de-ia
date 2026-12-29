@@ -12,7 +12,7 @@ import uuid
 
 AGENTE = pathlib.Path(__file__).resolve().parents[1]
 PACOTE = AGENTE / "pacote"
-VERSAO = "1.0.0"
+VERSAO = "1.1.0"
 NOME = "Assistente de PRD"
 
 DESCRICAO = (
@@ -20,7 +20,8 @@ DESCRICAO = (
     "evolução, em 5 etapas com checkpoints e 2 gates: Dor; Requisitos e critérios de aceite por release; Solução e "
     "benefícios (Gate 1 · Vale construir?); Refinamento técnico e custos, com canvas de engenharia de dados, ciência "
     "de dados, software, segurança e operação; Go-live e transição, com homologação, cutover, contingência e rollback "
-    "(Gate 2 · PRD assinado). Você anexa o que já tem ou responde às perguntas. O agente preenche as seções do seu "
+    "(Gate 2 · PRD assinado). Você anexa o que já tem, inclusive o painel do Arquiteto de Solução, ou responde às "
+    "perguntas. O agente preenche as seções do seu "
     "perfil (PM, especialista técnico ou revisor do gate), avalia cada uma pelo critério de qualidade, mostra o que "
     "falta com as perguntas agrupadas por quem responde e confere a consistência. Devolve o PRD em .docx a qualquer "
     "momento, a partir do template que vem com ele, e um resumo visual por público em HTML. Não decide gates nem "

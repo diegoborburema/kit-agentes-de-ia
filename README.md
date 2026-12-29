@@ -17,7 +17,7 @@ Eles nasceram no **Microsoft 365 Copilot**, e a maior parte também funciona no 
 | [Coach de Estrutura](gestao/coach-de-estrutura/) | Divide o plano entre as pessoas do time, mede a carga e propõe ajustes com um teste de 4 semanas | Gestão |
 | [Organizador de 1:1](gestao/organizador-1-1/) | Prepara a pauta do 1:1 com o gestor ou com alguém do time e acompanha os combinados | Gestão |
 
-Três de produto também se encaixam: o **Mapeador AS IS** mostra como o processo é hoje, o **Arquiteto de Solução** define o que construir, e o **Assistente de PRD** documenta até o go-live. Cada um funciona sozinho.
+Três de produto também se encaixam: o **Mapeador AS IS** mostra como o processo é hoje, o **Arquiteto de Solução** define o que construir, e o **Assistente de PRD** documenta até o go-live. Cada um funciona sozinho, e o Assistente de PRD também lê o painel do Arquiteto e aproveita o que ele já responde.
 
 Os três de gestão funcionam em sequência, da estratégia à semana: veja [como eles se encaixam](gestao/).
 
